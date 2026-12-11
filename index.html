@@ -726,7 +726,7 @@
     }
   </script>
 
-  <script>
+<script>
     // =========================================================================
     // 1. STATE MANAGEMENT & LOCALSTORAGE + FIREBASE BRIDGE
     // =========================================================================
@@ -763,7 +763,7 @@
       state.completed = remoteProgress.completed || {};
       state.favourites = remoteProgress.favourites || {};
       state.notes = remoteProgress.notes || {};
-      saveProgressState(true); // true = skip re-triggering Firebase write
+      saveProgressState(true);
       if (dataset.loaded) {
         renderHeaderStats();
         renderSidebar();
@@ -948,7 +948,108 @@
         if (source) sourceSet.add(source);
 
         const baseKey = `${tSlug}::${qText.trim().slice(0, 180)}`;
-        const baseHash = `q_${fnv1aHash(baseKey)}`; const dupCount = seenIds.get(baseHash) \vert{}\vert{} 0; seenIds.set(baseHash, dupCount + 1); const stableId = dupCount === 0 ? baseHash : `${baseHash}_${dupCount}`;  return { id: stableId, index: idx + 1, topic_slug: tSlug, parent_topic: parentTopic, subtopic: subtopic, text: qText, difficulty, type: qType, model_answer: q.model_answer \vert{}\vert{} '', great_answer: q.great_answer \vert{}\vert{} null, red_flags: Array.isArray(q.red_flags) ? q.red_flags : [], rubric: Array.isArray(q.rubric) ? q.rubric : [], follow_ups: Array.isArray(q.follow_ups) ? q.follow_ups : [], source: source, source_ref: q.source_ref ? String(q.source_ref).trim() : '', status: q.status ? String(q.status).trim() : '', last_reviewed_at: q.last_reviewed_at \vert{}\vert{} null }; });  const standardDiffOrder = ['Junior', 'Mid', 'Senior', 'Staff']; const orderedDiffs = [ ...standardDiffOrder.filter(d => diffSet.has(d)), ...[...diffSet].filter(d => !standardDiffOrder.includes(d)).sort() ];  const standardTypeOrder = ['Conceptual', 'Scenario', 'System Design', 'Coding', 'Behavioral']; const orderedTypes = [ ...standardTypeOrder.filter(t => typeSet.has(t)), ...[...typeSet].filter(t => !standardTypeOrder.includes(t)).sort() ];  const parentToSubsObj = {}; parentSubsMap.forEach((subsSet, pName) => { parentToSubsObj[pName] = [...subsSet]; });  dataset = { loaded: true, sourceLabel, rawTopics, questions: normalizedQuestions, parentTopics: parentOrder.filter(p => normalizedQuestions.some(q => q.parent_topic === p)), parentToSubs: parentToSubsObj, difficulties: orderedDiffs, types: orderedTypes, sources: [...sourceSet].sort() };  if (state.filters.parentTopic !== 'ALL' && !dataset.parentTopics.includes(state.filters.parentTopic)) { state.filters.parentTopic = 'ALL'; state.filters.subtopic = 'ALL'; } if (state.filters.subtopic !== 'ALL') { const validSubs = state.filters.parentTopic === 'ALL' ? Object.values(dataset.parentToSubs).flat() : (dataset.parentToSubs[state.filters.parentTopic] \vert{}\vert{} []); if (!validSubs.includes(state.filters.subtopic)) { state.filters.subtopic = 'ALL'; } } state.filters.difficulties = state.filters.difficulties.filter(d => dataset.difficulties.includes(d)); state.filters.types = state.filters.types.filter(t => dataset.types.includes(t)); if (state.filters.source !== 'ALL' && !dataset.sources.includes(state.filters.source)) { state.filters.source = 'ALL'; }  document.getElementById('loader-screen').classList.add('hidden'); const workspace = document.getElementById('main-workspace'); workspace.classList.remove('hidden'); workspace.classList.add('flex');  document.getElementById('data-source-dot').className = 'w-2 h-2 rounded-full bg-emerald-500'; document.getElementById('data-source-text').textContent = `${sourceLabel} • ${normalizedQuestions.length} loaded`;  updateAll(true); }  // ========================================================================= // 3. DYNAMIC LOADING (fetch('./questions.json') + FILE PICKER + CACHE) // ========================================================================= async function loadFromRelativeFetch(isManualReload = false) { const badgeText = document.getElementById('data-source-text'); const badgeDot = document.getElementById('data-source-dot'); badgeDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse'; badgeText.textContent = 'Fetching ./questions.json...';  try { const response = await fetch('./questions.json', { cache: 'no-store' }); if (!response.ok) { throw new Error(`HTTP ${response.status} (${response.statusText})`); } const json = await response.json(); ingestQuestionsPayload(json, 'questions.json'); if (isManualReload) { showToast(`Reloaded ${dataset.questions.length} questions from ./questions.json`);
+        const baseHash = `q_${fnv1aHash(baseKey)}`;
+        const dupCount = seenIds.get(baseHash) || 0;
+        seenIds.set(baseHash, dupCount + 1);
+        const stableId = dupCount === 0 ? baseHash : `${baseHash}_${dupCount}`;
+
+        return {
+          id: stableId,
+          index: idx + 1,
+          topic_slug: tSlug,
+          parent_topic: parentTopic,
+          subtopic: subtopic,
+          text: qText,
+          difficulty,
+          type: qType,
+          model_answer: q.model_answer || '',
+          great_answer: q.great_answer || null,
+          red_flags: Array.isArray(q.red_flags) ? q.red_flags : [],
+          rubric: Array.isArray(q.rubric) ? q.rubric : [],
+          follow_ups: Array.isArray(q.follow_ups) ? q.follow_ups : [],
+          source: source,
+          source_ref: q.source_ref ? String(q.source_ref).trim() : '',
+          status: q.status ? String(q.status).trim() : '',
+          last_reviewed_at: q.last_reviewed_at || null
+        };
+      });
+
+      const standardDiffOrder = ['Junior', 'Mid', 'Senior', 'Staff'];
+      const orderedDiffs = [
+        ...standardDiffOrder.filter(d => diffSet.has(d)),
+        ...[...diffSet].filter(d => !standardDiffOrder.includes(d)).sort()
+      ];
+
+      const standardTypeOrder = ['Conceptual', 'Scenario', 'System Design', 'Coding', 'Behavioral'];
+      const orderedTypes = [
+        ...standardTypeOrder.filter(t => typeSet.has(t)),
+        ...[...typeSet].filter(t => !standardTypeOrder.includes(t)).sort()
+      ];
+
+      const parentToSubsObj = {};
+      parentSubsMap.forEach((subsSet, pName) => {
+        parentToSubsObj[pName] = [...subsSet];
+      });
+
+      dataset = {
+        loaded: true,
+        sourceLabel,
+        rawTopics,
+        questions: normalizedQuestions,
+        parentTopics: parentOrder.filter(p => normalizedQuestions.some(q => q.parent_topic === p)),
+        parentToSubs: parentToSubsObj,
+        difficulties: orderedDiffs,
+        types: orderedTypes,
+        sources: [...sourceSet].sort()
+      };
+
+      if (state.filters.parentTopic !== 'ALL' && !dataset.parentTopics.includes(state.filters.parentTopic)) {
+        state.filters.parentTopic = 'ALL';
+        state.filters.subtopic = 'ALL';
+      }
+      if (state.filters.subtopic !== 'ALL') {
+        const validSubs = state.filters.parentTopic === 'ALL'
+          ? Object.values(dataset.parentToSubs).flat()
+          : (dataset.parentToSubs[state.filters.parentTopic] || []);
+        if (!validSubs.includes(state.filters.subtopic)) {
+          state.filters.subtopic = 'ALL';
+        }
+      }
+      state.filters.difficulties = state.filters.difficulties.filter(d => dataset.difficulties.includes(d));
+      state.filters.types = state.filters.types.filter(t => dataset.types.includes(t));
+      if (state.filters.source !== 'ALL' && !dataset.sources.includes(state.filters.source)) {
+        state.filters.source = 'ALL';
+      }
+
+      document.getElementById('loader-screen').classList.add('hidden');
+      const workspace = document.getElementById('main-workspace');
+      workspace.classList.remove('hidden');
+      workspace.classList.add('flex');
+
+      document.getElementById('data-source-dot').className = 'w-2 h-2 rounded-full bg-emerald-500';
+      document.getElementById('data-source-text').textContent = `${sourceLabel} • ${normalizedQuestions.length} loaded`;
+
+      updateAll(true);
+    }
+
+    // =========================================================================
+    // 3. DYNAMIC LOADING (fetch('./questions.json') + FILE PICKER + CACHE)
+    // =========================================================================
+    async function loadFromRelativeFetch(isManualReload = false) {
+      const badgeText = document.getElementById('data-source-text');
+      const badgeDot = document.getElementById('data-source-dot');
+      badgeDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse';
+      badgeText.textContent = 'Fetching ./questions.json...';
+
+      try {
+        const response = await fetch('./questions.json', { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} (${response.statusText})`);
+        }
+        const json = await response.json();
+        ingestQuestionsPayload(json, 'questions.json');
+        if (isManualReload) {
+          showToast(`Reloaded ${dataset.questions.length} questions from ./questions.json`);
         }
         return true;
       } catch (err) {
@@ -968,7 +1069,7 @@
 
         if (dataset.loaded && isManualReload) {
           badgeDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
-          badgeText.textContent = `${dataset.sourceLabel} •${dataset.questions.length} loaded`;
+          badgeText.textContent = `${dataset.sourceLabel} • ${dataset.questions.length} loaded`;
           showToast('Direct fetch blocked over file:// — select questions.json via "Load JSON"', 'error');
           return false;
         }
@@ -1002,7 +1103,7 @@
           } catch (quotaErr) {
             console.warn('JSON too large to cache in localStorage:', quotaErr);
           }
-          showToast(`Loaded ${dataset.questions.length} questions from${file.name}`);
+          showToast(`Loaded ${dataset.questions.length} questions from ${file.name}`);
         } catch (err) {
           showToast(`Error reading JSON: ${err.message}`, 'error');
         }
@@ -1039,7 +1140,27 @@
       const textWithPlaceholders = String(mdText).replace(/```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
         const idx = codeBlocks.length;
         codeBlocks.push({ lang: lang || 'code', code: code.trimEnd() });
-        return `\n@@CODEBLOCK_${idx}@@\n`; });  const lines = textWithPlaceholders.split('\n'); let html = ''; let i = 0;  while (i < lines.length) { const line = lines[i]; const trimmed = line.trim();  if (!trimmed) { i++; continue; }  const codeMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/); if (codeMatch) { const block = codeBlocks[Number(codeMatch[1])]; const escapedCode = escapeHtml(block.code); const blockId = `code-${Math.random().toString(36).slice(2, 9)}`;
+        return `\n@@CODEBLOCK_${idx}@@\n`;
+      });
+
+      const lines = textWithPlaceholders.split('\n');
+      let html = '';
+      let i = 0;
+
+      while (i < lines.length) {
+        const line = lines[i];
+        const trimmed = line.trim();
+
+        if (!trimmed) {
+          i++;
+          continue;
+        }
+
+        const codeMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/);
+        if (codeMatch) {
+          const block = codeBlocks[Number(codeMatch[1])];
+          const escapedCode = escapeHtml(block.code);
+          const blockId = `code-${Math.random().toString(36).slice(2, 9)}`;
           html += `
             <div class="my-3.5 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700/90 bg-slate-900 text-slate-100 shadow-xs">
               <div class="flex items-center justify-between px-3.5 py-2 bg-slate-800/95 border-b border-slate-700/80 text-xs">
@@ -1080,7 +1201,18 @@
           html += `</tr></thead><tbody>`;
           rows.forEach(row => {
             html += `<tr>`;
-            row.forEach(cell => { html += `<td>${formatInlineMarkdown(cell)}</td>`; }); html += `</tr>`; }); html += `</tbody></table></div>`; continue; }  if (trimmed.match(/^[-*]\s+/)) { html += `<ul>`; while (i < lines.length && lines[i].trim().match(/^[-*]\s+/)) { const itemText = lines[i].trim().replace(/^[-*]\s+/, ''); html += `<li>${formatInlineMarkdown(itemText)}</li>`;
+            row.forEach(cell => { html += `<td>${formatInlineMarkdown(cell)}</td>`; });
+            html += `</tr>`;
+          });
+          html += `</tbody></table></div>`;
+          continue;
+        }
+
+        if (trimmed.match(/^[-*]\s+/)) {
+          html += `<ul>`;
+          while (i < lines.length && lines[i].trim().match(/^[-*]\s+/)) {
+            const itemText = lines[i].trim().replace(/^[-*]\s+/, '');
+            html += `<li>${formatInlineMarkdown(itemText)}</li>`;
             i++;
           }
           html += `</ul>`;
@@ -1091,7 +1223,28 @@
           html += `<ol>`;
           while (i < lines.length && lines[i].trim().match(/^\d+\.\s+/)) {
             const itemText = lines[i].trim().replace(/^\d+\.\s+/, '');
-            html += `<li>${formatInlineMarkdown(itemText)}</li>`; i++; } html += `</ol>`; continue; }  const paraLines = []; while ( i < lines.length && lines[i].trim() !== '' && !lines[i].trim().startsWith('\vert{}') && !lines[i].trim().startsWith('### ') && !lines[i].trim().startsWith('## ') && !lines[i].trim().match(/^[-*]\s+/) && !lines[i].trim().match(/^\d+\.\s+/) && !lines[i].trim().match(/^@@CODEBLOCK_\d+@@$/) ) { paraLines.push(lines[i].trim()); i++; } html += `<p>${formatInlineMarkdown(paraLines.join(' '))}</p>`;
+            html += `<li>${formatInlineMarkdown(itemText)}</li>`;
+            i++;
+          }
+          html += `</ol>`;
+          continue;
+        }
+
+        const paraLines = [];
+        while (
+          i < lines.length &&
+          lines[i].trim() !== '' &&
+          !lines[i].trim().startsWith('|') &&
+          !lines[i].trim().startsWith('### ') &&
+          !lines[i].trim().startsWith('## ') &&
+          !lines[i].trim().match(/^[-*]\s+/) &&
+          !lines[i].trim().match(/^\d+\.\s+/) &&
+          !lines[i].trim().match(/^@@CODEBLOCK_\d+@@$/)
+        ) {
+          paraLines.push(lines[i].trim());
+          i++;
+        }
+        html += `<p>${formatInlineMarkdown(paraLines.join(' '))}</p>`;
       }
 
       return html;
@@ -1303,7 +1456,8 @@
       const incompleteCount = total - completedCount;
       const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
 
-      document.getElementById('progress-stats-text').textContent = `Completed: ${completedCount} /${total} (${pct}\%)`; document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+      document.getElementById('progress-stats-text').textContent = `Completed: ${completedCount} / ${total} (${pct}%)`;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
       document.getElementById('header-fav-count').textContent = favCount;
 
       document.getElementById('count-status-all').textContent = total;
@@ -1373,7 +1527,14 @@
       let subOptions = `<option value="ALL">All Subtopics (${scopeTotal})</option>`;
       Object.entries(subCounts).forEach(([sub, cnt]) => {
         const sel = state.filters.subtopic === sub ? 'selected' : '';
-        subOptions += `<option value="${escapeHtml(sub)}" ${sel}>${escapeHtml(sub)} (${cnt})</option>`; }); subSelect.innerHTML = subOptions;  document.querySelectorAll('.status-pill').forEach(btn => { const st = btn.getAttribute('data-status'); if (st === state.filters.status) { btn.className = `status-pill ${st === 'notes' ? 'col-span-2 ' : ''}px-3 py-1.5 rounded-lg text-xs font-semibold border transition text-left flex items-center justify-between bg-indigo-600 text-white border-indigo-600 cursor-pointer`;
+        subOptions += `<option value="${escapeHtml(sub)}" ${sel}>${escapeHtml(sub)} (${cnt})</option>`;
+      });
+      subSelect.innerHTML = subOptions;
+
+      document.querySelectorAll('.status-pill').forEach(btn => {
+        const st = btn.getAttribute('data-status');
+        if (st === state.filters.status) {
+          btn.className = `status-pill ${st === 'notes' ? 'col-span-2 ' : ''}px-3 py-1.5 rounded-lg text-xs font-semibold border transition text-left flex items-center justify-between bg-indigo-600 text-white border-indigo-600 cursor-pointer`;
         } else {
           btn.className = `status-pill ${st === 'notes' ? 'col-span-2 ' : ''}px-3 py-1.5 rounded-lg text-xs font-semibold border transition text-left flex items-center justify-between bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400 cursor-pointer`;
         }
@@ -1420,11 +1581,35 @@
       const f = state.filters;
       const chips = [];
 
-      if (f.search.trim()) chips.push({ label: `Search: "${f.search.trim()}"`, action: () => { state.filters.search = ''; resetPagination(); updateAll(true); } }); if (f.parentTopic !== 'ALL') chips.push({ label: `Topic: ${f.parentTopic}`, action: () => { state.filters.parentTopic = 'ALL'; state.filters.subtopic = 'ALL'; resetPagination(); updateAll(true); } });
-      if (f.subtopic !== 'ALL') chips.push({ label: `Subtopic: ${f.subtopic}`, action: () => { state.filters.subtopic = 'ALL'; resetPagination(); updateAll(true); } }); if (f.status !== 'all') { const map = { completed: 'Completed', incomplete: 'Incomplete', favourites: 'Favorites', notes: 'Has Notes' }; chips.push({ label: `Status: ${map[f.status]}`, action: () => { state.filters.status = 'all'; resetPagination(); updateAll(true); } });
+      if (f.search.trim()) chips.push({ label: `Search: "${f.search.trim()}"`, action: () => { state.filters.search = ''; resetPagination(); updateAll(true); } });
+      if (f.parentTopic !== 'ALL') chips.push({ label: `Topic: ${f.parentTopic}`, action: () => { state.filters.parentTopic = 'ALL'; state.filters.subtopic = 'ALL'; resetPagination(); updateAll(true); } });
+      if (f.subtopic !== 'ALL') chips.push({ label: `Subtopic: ${f.subtopic}`, action: () => { state.filters.subtopic = 'ALL'; resetPagination(); updateAll(true); } });
+      if (f.status !== 'all') {
+        const map = { completed: 'Completed', incomplete: 'Incomplete', favourites: 'Favorites', notes: 'Has Notes' };
+        chips.push({ label: `Status: ${map[f.status]}`, action: () => { state.filters.status = 'all'; resetPagination(); updateAll(true); } });
       }
-      if (f.source !== 'ALL') chips.push({ label: `Source: ${f.source}`, action: () => { state.filters.source = 'ALL'; resetPagination(); updateAll(true); } }); f.difficulties.forEach(d => chips.push({ label: `Difficulty: ${d}`, action: () => toggleDifficultyFilter(d) }));
-      f.types.forEach(t => chips.push({ label: `Type: ${t}`, action: () => toggleTypeFilter(t) }));  const bar = document.getElementById('active-filters-bar'); const container = document.getElementById('active-filter-chips');  if (chips.length === 0) { bar.classList.add('hidden'); bar.classList.remove('flex'); return; }  bar.classList.remove('hidden'); bar.classList.add('flex'); container.innerHTML = '';  chips.forEach(chip => { const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition cursor-pointer'; btn.innerHTML = `<span>${escapeHtml(chip.label)}</span><span class="text-indigo-400 font-bold">&times;</span>`;
+      if (f.source !== 'ALL') chips.push({ label: `Source: ${f.source}`, action: () => { state.filters.source = 'ALL'; resetPagination(); updateAll(true); } });
+      f.difficulties.forEach(d => chips.push({ label: `Difficulty: ${d}`, action: () => toggleDifficultyFilter(d) }));
+      f.types.forEach(t => chips.push({ label: `Type: ${t}`, action: () => toggleTypeFilter(t) }));
+
+      const bar = document.getElementById('active-filters-bar');
+      const container = document.getElementById('active-filter-chips');
+
+      if (chips.length === 0) {
+        bar.classList.add('hidden');
+        bar.classList.remove('flex');
+        return;
+      }
+
+      bar.classList.remove('hidden');
+      bar.classList.add('flex');
+      container.innerHTML = '';
+
+      chips.forEach(chip => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition cursor-pointer';
+        btn.innerHTML = `<span>${escapeHtml(chip.label)}</span><span class="text-indigo-400 font-bold">&times;</span>`;
         btn.onclick = chip.action;
         container.appendChild(btn);
       });
@@ -1442,7 +1627,8 @@
       const visibleSlice = filtered.slice(0, limit);
 
       matchingBadge.textContent = totalFiltered === dataset.questions.length
-        ? `Showing ${visibleSlice.length} of ${totalFiltered} questions` : `Showing ${visibleSlice.length} of ${totalFiltered} matching (${dataset.questions.length} total)`;
+        ? `Showing ${visibleSlice.length} of ${totalFiltered} questions`
+        : `Showing ${visibleSlice.length} of ${totalFiltered} matching (${dataset.questions.length} total)`;
 
       if (totalFiltered === 0) {
         container.innerHTML = '';
@@ -1456,7 +1642,7 @@
 
       if (limit < totalFiltered) {
         paginationBar.classList.remove('hidden');
-        document.getElementById('pagination-info').textContent = `Displaying ${limit} of${totalFiltered} matching questions`;
+        document.getElementById('pagination-info').textContent = `Displaying ${limit} of ${totalFiltered} matching questions`;
       } else {
         paginationBar.classList.add('hidden');
       }
@@ -1495,7 +1681,8 @@
                   #${q.index}
                 </span>
                 <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700">
-                  <span>${escapeHtml(q.parent_topic)}</span>${q.subtopic && q.subtopic !== q.parent_topic ? `
+                  <span>${escapeHtml(q.parent_topic)}</span>
+                  ${q.subtopic && q.subtopic !== q.parent_topic ? `
                     <span class="text-slate-400">&rsaquo;</span>
                     <span class="font-medium text-slate-600 dark:text-slate-300">${escapeHtml(q.subtopic)}</span>
                   ` : ''}
@@ -1559,7 +1746,7 @@
                 ${q.rubric.length > 0 ? `<span>&bull; Rubric: ${totalRubricPoints} pts</span>` : ''}
               </div>
               <div class="flex items-center gap-2 text-[11px]">
-                  ${q.source ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono">${escapeHtml(q.source)}</span>` : ''}
+                ${q.source ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono">${escapeHtml(q.source)}</span>` : ''}
                 ${q.source_ref ? `<span class="truncate max-w-[220px]" title="${escapeHtml(q.source_ref)}">${escapeHtml(q.source_ref)}</span>` : ''}
               </div>
             </div>
@@ -1575,7 +1762,6 @@
                   </button>
                 </div>
               ` : `
-                <!-- Model Answer -->
                 <div>
                   <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">Model Answer</h3>
                   <div class="md-content text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800">
@@ -1583,7 +1769,6 @@
                   </div>
                 </div>
 
-                <!-- What Makes a Great Answer -->
                 ${q.great_answer ? `
                   <div>
                     <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">What Separates a Strong / Senior Answer</h3>
@@ -1593,7 +1778,6 @@
                   </div>
                 ` : ''}
 
-                <!-- Red Flags & Grading Rubric Grid -->
                 ${(q.red_flags.length > 0 || q.rubric.length > 0) ? `
                   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                     ${q.red_flags.length > 0 ? `
@@ -1624,7 +1808,6 @@
                   </div>
                 ` : ''}
 
-                <!-- Follow-up Questions -->
                 ${q.follow_ups.length > 0 ? `
                   <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4">
                     <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-2">Likely Follow-Up Probes</h4>
@@ -1635,7 +1818,6 @@
                 ` : ''}
               `}
 
-              <!-- Personal Study Notes -->
               <div>
                 <div class="flex items-center justify-between mb-1.5">
                   <label for="note-${id}" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Personal Notes (Auto-Saved &amp; Cloud Synced)</label>
@@ -1756,14 +1938,12 @@
       saveProgressState(true);
     }
 
-    // Initialize Theme
     applyTheme(state.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
 
     document.getElementById('theme-toggle').addEventListener('click', () => {
       applyTheme(state.theme === 'dark' ? 'light' : 'dark');
     });
 
-    // Search & Filter Listeners
     document.getElementById('search-input').addEventListener('input', (e) => {
       state.filters.search = e.target.value;
       resetPagination();
@@ -1848,7 +2028,6 @@
     document.getElementById('clear-all-chips-btn').addEventListener('click', resetAllFilters);
     document.getElementById('empty-reset-btn').addEventListener('click', resetAllFilters);
 
-    // Mobile Filter Toggle
     document.getElementById('mobile-filter-toggle').addEventListener('click', () => {
       const panel = document.getElementById('filter-panel');
       const chev = document.getElementById('mobile-filter-chevron');
@@ -1858,7 +2037,6 @@
       chev.textContent = isHidden ? 'Hide' : 'Show';
     });
 
-    // File Upload, Drag-and-Drop, and Reload Handlers
     const fileInput = document.getElementById('questions-file-input');
     document.getElementById('upload-json-btn').addEventListener('click', () => fileInput.click());
     document.getElementById('loader-pick-btn').addEventListener('click', () => fileInput.click());
@@ -1872,7 +2050,6 @@
 
     document.getElementById('reload-json-btn').addEventListener('click', () => loadFromRelativeFetch(true));
 
-    // Drag & Drop Overlay
     const dropOverlay = document.getElementById('drop-overlay');
     let dragCounter = 0;
     window.addEventListener('dragenter', (e) => {
@@ -1899,7 +2076,6 @@
       if (e.dataTransfer.files[0]) handleUploadedJsonFile(e.dataTransfer.files[0]);
     });
 
-    // Progress Backup Menu (Export / Import / Reset)
     const dataMenuBtn = document.getElementById('data-menu-btn');
     const dataMenuDropdown = document.getElementById('data-menu-dropdown');
     dataMenuBtn.addEventListener('click', (e) => {
