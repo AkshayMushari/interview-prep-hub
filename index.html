@@ -1559,4 +1559,412 @@
                 ${q.rubric.length > 0 ? `<span>&bull; Rubric: ${totalRubricPoints} pts</span>` : ''}
               </div>
               <div class="flex items-center gap-2 text-[11px]">
-                ${q.source ?
+                  ${q.source ? `<span class="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-mono">${escapeHtml(q.source)}</span>` : ''}
+                ${q.source_ref ? `<span class="truncate max-w-[220px]" title="${escapeHtml(q.source_ref)}">${escapeHtml(q.source_ref)}</span>` : ''}
+              </div>
+            </div>
+          </div>
+
+          ${isExpanded ? `
+            <div class="border-t border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/50 p-4 sm:p-6 rounded-b-2xl space-y-5 animate-fadeIn">
+              ${!isRevealed ? `
+                <div class="bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/70 rounded-xl p-5 text-center">
+                  <p class="text-sm font-semibold text-amber-900 dark:text-amber-200 mb-3">Answer hidden in Flashcard Mode. Try answering out loud first!</p>
+                  <button type="button" onclick="revealAnswer('${id}')" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white transition cursor-pointer">
+                    Reveal Answer &amp; Rubric
+                  </button>
+                </div>
+              ` : `
+                <!-- Model Answer -->
+                <div>
+                  <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">Model Answer</h3>
+                  <div class="md-content text-sm text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 p-4 rounded-xl border border-slate-200/80 dark:border-slate-800">
+                    ${renderMarkdown(q.model_answer)}
+                  </div>
+                </div>
+
+                <!-- What Makes a Great Answer -->
+                ${q.great_answer ? `
+                  <div>
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-600 dark:text-emerald-400 mb-2">What Separates a Strong / Senior Answer</h3>
+                    <div class="md-content text-sm text-slate-700 dark:text-slate-200 bg-emerald-50/50 dark:bg-emerald-950/20 p-4 rounded-xl border border-emerald-200/80 dark:border-emerald-800/50">
+                      ${renderMarkdown(q.great_answer)}
+                    </div>
+                  </div>
+                ` : ''}
+
+                <!-- Red Flags & Grading Rubric Grid -->
+                ${(q.red_flags.length > 0 || q.rubric.length > 0) ? `
+                  <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${q.red_flags.length > 0 ? `
+                      <div class="bg-rose-50/50 dark:bg-rose-950/20 border border-rose-200/80 dark:border-rose-800/50 rounded-xl p-4">
+                        <h4 class="text-xs font-extrabold uppercase tracking-wider text-rose-600 dark:text-rose-400 mb-2">Red Flags to Avoid</h4>
+                        <ul class="list-disc pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                          ${q.red_flags.map(rf => `<li>${formatInlineMarkdown(rf)}</li>`).join('')}
+                        </ul>
+                      </div>
+                    ` : ''}
+
+                    ${q.rubric.length > 0 ? `
+                      <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-2">
+                          <h4 class="text-xs font-extrabold uppercase tracking-wider text-slate-600 dark:text-slate-300">Evaluation Rubric</h4>
+                          <span class="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">${totalRubricPoints} pts</span>
+                        </div>
+                        <ul class="space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                          ${q.rubric.map(r => `
+                            <li class="flex items-start justify-between gap-2">
+                              <span>${formatInlineMarkdown(r.criterion || '')}</span>
+                              <span class="font-mono text-xs font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 shrink-0">+${r.weight || 0}</span>
+                            </li>
+                          `).join('')}
+                        </ul>
+                      </div>
+                    ` : ''}
+                  </div>
+                ` : ''}
+
+                <!-- Follow-up Questions -->
+                ${q.follow_ups.length > 0 ? `
+                  <div class="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-xl p-4">
+                    <h4 class="text-xs font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400 mb-2">Likely Follow-Up Probes</h4>
+                    <ol class="list-decimal pl-4 space-y-1.5 text-xs sm:text-sm text-slate-700 dark:text-slate-300">
+                      ${q.follow_ups.map(fu => `<li>${formatInlineMarkdown(fu)}</li>`).join('')}
+                    </ol>
+                  </div>
+                ` : ''}
+              `}
+
+              <!-- Personal Study Notes -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label for="note-${id}" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">Personal Notes (Auto-Saved &amp; Cloud Synced)</label>
+                  <span id="note-status-${id}" class="text-[11px] text-slate-400 font-mono"></span>
+                </div>
+                <textarea id="note-${id}" rows="2" oninput="handleNoteInput('${id}', this.value)"
+                  placeholder="Jot down personal examples, edge cases, or mnemonics..."
+                  class="w-full px-3.5 py-2.5 text-xs sm:text-sm rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">${escapeHtml(userNote)}</textarea>
+              </div>
+            </div>
+          ` : ''}
+        </article>
+      `;
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE HANDLERS & EVENT WIRING
+    // =========================================================================
+    function updateAll(resetScroll = false) {
+      renderHeaderStats();
+      renderSidebar();
+      renderActiveFilterChips();
+      renderQuestionsList();
+      if (resetScroll) window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetPagination() {
+      state.visibleLimit = state.pageSize === 'ALL' ? Infinity : Number(state.pageSize || 20);
+    }
+
+    window.toggleExpand = function(id) {
+      if (state.expanded[id]) {
+        delete state.expanded[id];
+      } else {
+        state.expanded[id] = true;
+      }
+      saveProgressState(true);
+      renderQuestionsList();
+    };
+
+    window.revealAnswer = function(id) {
+      state.revealed[id] = true;
+      renderQuestionsList();
+    };
+
+    window.toggleCompleted = function(id) {
+      if (state.completed[id]) {
+        delete state.completed[id];
+      } else {
+        state.completed[id] = Date.now();
+      }
+      saveProgressState();
+      renderHeaderStats();
+      renderSidebar();
+      renderQuestionsList();
+    };
+
+    window.toggleFavourite = function(id) {
+      if (state.favourites[id]) {
+        delete state.favourites[id];
+      } else {
+        state.favourites[id] = true;
+      }
+      saveProgressState();
+      renderHeaderStats();
+      renderQuestionsList();
+    };
+
+    let noteTimers = {};
+    window.handleNoteInput = function(id, value) {
+      if (value.trim()) {
+        state.notes[id] = value;
+      } else {
+        delete state.notes[id];
+      }
+      const statusEl = document.getElementById(`note-status-${id}`);
+      if (statusEl) statusEl.textContent = 'Saving...';
+      clearTimeout(noteTimers[id]);
+      noteTimers[id] = setTimeout(() => {
+        saveProgressState();
+        renderHeaderStats();
+        if (statusEl) statusEl.textContent = 'Saved';
+      }, 400);
+    };
+
+    window.selectParentTopic = function(topic) {
+      state.filters.parentTopic = topic;
+      state.filters.subtopic = 'ALL';
+      resetPagination();
+      updateAll(true);
+    };
+
+    window.toggleDifficultyFilter = function(diff) {
+      const idx = state.filters.difficulties.indexOf(diff);
+      if (idx >= 0) state.filters.difficulties.splice(idx, 1);
+      else state.filters.difficulties.push(diff);
+      resetPagination();
+      updateAll();
+    };
+
+    window.toggleTypeFilter = function(tp) {
+      const idx = state.filters.types.indexOf(tp);
+      if (idx >= 0) state.filters.types.splice(idx, 1);
+      else state.filters.types.push(tp);
+      resetPagination();
+      updateAll();
+    };
+
+    function resetAllFilters() {
+      state.filters = structuredClone(DEFAULT_STATE.filters);
+      resetPagination();
+      updateAll(true);
+    }
+
+    function applyTheme(theme) {
+      state.theme = theme;
+      document.documentElement.classList.toggle('dark', theme === 'dark');
+      saveProgressState(true);
+    }
+
+    // Initialize Theme
+    applyTheme(state.theme || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
+
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      applyTheme(state.theme === 'dark' ? 'light' : 'dark');
+    });
+
+    // Search & Filter Listeners
+    document.getElementById('search-input').addEventListener('input', (e) => {
+      state.filters.search = e.target.value;
+      resetPagination();
+      updateAll();
+    });
+
+    document.getElementById('clear-search-btn').addEventListener('click', () => {
+      state.filters.search = '';
+      resetPagination();
+      updateAll();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName)) {
+        e.preventDefault();
+        document.getElementById('search-input').focus();
+      }
+    });
+
+    document.querySelectorAll('.status-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.filters.status = btn.getAttribute('data-status');
+        resetPagination();
+        updateAll();
+      });
+    });
+
+    document.getElementById('subtopic-select').addEventListener('change', (e) => {
+      state.filters.subtopic = e.target.value;
+      resetPagination();
+      updateAll();
+    });
+
+    document.getElementById('source-select').addEventListener('change', (e) => {
+      state.filters.source = e.target.value;
+      resetPagination();
+      updateAll();
+    });
+
+    document.getElementById('sort-select').addEventListener('change', (e) => {
+      state.filters.sort = e.target.value;
+      updateAll();
+    });
+
+    document.getElementById('page-size-select').addEventListener('change', (e) => {
+      state.pageSize = e.target.value;
+      resetPagination();
+      saveProgressState(true);
+      renderQuestionsList();
+    });
+
+    document.getElementById('flashcard-toggle').addEventListener('click', () => {
+      state.flashcardMode = !state.flashcardMode;
+      state.revealed = {};
+      saveProgressState(true);
+      renderHeaderStats();
+      renderQuestionsList();
+    });
+
+    document.getElementById('expand-all-btn').addEventListener('click', () => {
+      getFilteredQuestions().slice(0, state.visibleLimit).forEach(q => { state.expanded[q.id] = true; });
+      renderQuestionsList();
+    });
+
+    document.getElementById('collapse-all-btn').addEventListener('click', () => {
+      state.expanded = {};
+      renderQuestionsList();
+    });
+
+    document.getElementById('load-more-btn').addEventListener('click', () => {
+      const step = state.pageSize === 'ALL' ? Infinity : Number(state.pageSize || 20);
+      state.visibleLimit += step;
+      renderQuestionsList();
+    });
+
+    document.getElementById('show-all-remaining-btn').addEventListener('click', () => {
+      state.visibleLimit = Infinity;
+      renderQuestionsList();
+    });
+
+    document.getElementById('reset-filters-sidebar').addEventListener('click', resetAllFilters);
+    document.getElementById('clear-all-chips-btn').addEventListener('click', resetAllFilters);
+    document.getElementById('empty-reset-btn').addEventListener('click', resetAllFilters);
+
+    // Mobile Filter Toggle
+    document.getElementById('mobile-filter-toggle').addEventListener('click', () => {
+      const panel = document.getElementById('filter-panel');
+      const chev = document.getElementById('mobile-filter-chevron');
+      const isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !isHidden);
+      panel.classList.toggle('flex', isHidden);
+      chev.textContent = isHidden ? 'Hide' : 'Show';
+    });
+
+    // File Upload, Drag-and-Drop, and Reload Handlers
+    const fileInput = document.getElementById('questions-file-input');
+    document.getElementById('upload-json-btn').addEventListener('click', () => fileInput.click());
+    document.getElementById('loader-pick-btn').addEventListener('click', () => fileInput.click());
+    document.getElementById('loader-dropzone').addEventListener('click', (e) => {
+      if (e.target.id !== 'loader-pick-btn') fileInput.click();
+    });
+    fileInput.addEventListener('change', (e) => {
+      if (e.target.files[0]) handleUploadedJsonFile(e.target.files[0]);
+      e.target.value = '';
+    });
+
+    document.getElementById('reload-json-btn').addEventListener('click', () => loadFromRelativeFetch(true));
+
+    // Drag & Drop Overlay
+    const dropOverlay = document.getElementById('drop-overlay');
+    let dragCounter = 0;
+    window.addEventListener('dragenter', (e) => {
+      e.preventDefault();
+      dragCounter++;
+      dropOverlay.classList.remove('hidden');
+      dropOverlay.classList.add('flex');
+    });
+    window.addEventListener('dragleave', (e) => {
+      e.preventDefault();
+      dragCounter--;
+      if (dragCounter <= 0) {
+        dragCounter = 0;
+        dropOverlay.classList.add('hidden');
+        dropOverlay.classList.remove('flex');
+      }
+    });
+    window.addEventListener('dragover', (e) => e.preventDefault());
+    window.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragCounter = 0;
+      dropOverlay.classList.add('hidden');
+      dropOverlay.classList.remove('flex');
+      if (e.dataTransfer.files[0]) handleUploadedJsonFile(e.dataTransfer.files[0]);
+    });
+
+    // Progress Backup Menu (Export / Import / Reset)
+    const dataMenuBtn = document.getElementById('data-menu-btn');
+    const dataMenuDropdown = document.getElementById('data-menu-dropdown');
+    dataMenuBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      dataMenuDropdown.classList.toggle('hidden');
+    });
+    document.addEventListener('click', () => dataMenuDropdown.classList.add('hidden'));
+
+    document.getElementById('export-progress-btn').addEventListener('click', () => {
+      const blob = new Blob([JSON.stringify({
+        completed: state.completed,
+        favourites: state.favourites,
+        notes: state.notes
+      }, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `aiml-prep-progress-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Progress exported');
+    });
+
+    document.getElementById('import-progress-input').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        try {
+          const imported = JSON.parse(ev.target.result);
+          state.completed = { ...state.completed, ...(imported.completed || {}) };
+          state.favourites = { ...state.favourites, ...(imported.favourites || {}) };
+          state.notes = { ...state.notes, ...(imported.notes || {}) };
+          saveProgressState();
+          updateAll();
+          showToast('Progress imported & synced');
+        } catch (err) {
+          showToast(`Invalid progress file: ${err.message}`, 'error');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('reset-progress-btn').addEventListener('click', () => {
+      openConfirmModal({
+        title: 'Reset All Study Progress?',
+        body: 'This will clear all completed checkmarks, favorites, and personal notes locally and in Firebase cloud sync.',
+        confirmText: 'Reset Everything',
+        danger: true,
+        onConfirm: () => {
+          state.completed = {};
+          state.favourites = {};
+          state.notes = {};
+          saveProgressState();
+          updateAll();
+          showToast('Study progress reset');
+        }
+      });
+    });
+
+    // =========================================================================
+    // 10. INITIAL BOOTSTRAP
+    // =========================================================================
+    loadFromRelativeFetch(false);
+  </script>
+</body>
+</html>
