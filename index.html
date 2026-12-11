@@ -1,0 +1,1561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI/ML Engineering Interview Prep Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.55); }
+
+    .md-content p { margin-bottom: 0.75rem; line-height: 1.65; }
+    .md-content p:last-child { margin-bottom: 0; }
+    .md-content strong { font-weight: 600; }
+    .md-content ul { list-style-type: disc; padding-left: 1.4rem; margin-bottom: 0.85rem; }
+    .md-content ol { list-style-type: decimal; padding-left: 1.4rem; margin-bottom: 0.85rem; }
+    .md-content li { margin-bottom: 0.35rem; line-height: 1.6; }
+    .md-content code:not(pre code) {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      padding: 0.15rem 0.38rem;
+      border-radius: 0.375rem;
+      background-color: rgba(79, 70, 229, 0.1);
+      color: #4f46e5;
+    }
+    .dark .md-content code:not(pre code) {
+      background-color: rgba(129, 140, 248, 0.16);
+      color: #a5b4fc;
+    }
+    .md-content table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 1rem 0;
+      font-size: 0.875rem;
+      border-radius: 0.5rem;
+      overflow: hidden;
+    }
+    .md-content th, .md-content td {
+      padding: 0.625rem 0.875rem;
+      text-align: left;
+      border: 1px solid #e2e8f0;
+    }
+    .dark .md-content th, .dark .md-content td { border-color: #334155; }
+    .md-content th { background-color: #f8fafc; font-weight: 600; }
+    .dark .md-content th { background-color: #1e293b; }
+    .md-content tr:nth-child(even) td { background-color: rgba(248, 250, 252, 0.6); }
+    .dark .md-content tr:nth-child(even) td { background-color: rgba(30, 41, 59, 0.45); }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fadeIn { animation: fadeIn 0.18s ease-out forwards; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col transition-colors duration-200 selection:bg-indigo-600 selection:text-white">
+
+  <!-- Global Drag-and-Drop Overlay for questions.json -->
+  <div id="drop-overlay" class="fixed inset-0 z-50 hidden items-center justify-center bg-indigo-950/80 backdrop-blur-sm p-6 pointer-events-none">
+    <div class="border-2 border-dashed border-indigo-400 bg-white dark:bg-slate-900 rounded-3xl p-10 text-center max-w-md shadow-2xl">
+      <div class="w-16 h-16 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+        </svg>
+      </div>
+      <h3 class="text-xl font-extrabold text-slate-900 dark:text-white mb-1">Drop `questions.json` Here</h3>
+      <p class="text-sm text-slate-600 dark:text-slate-300">Release to load all topics and questions immediately.</p>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Custom Modal Dialog -->
+  <div id="custom-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full p-6 shadow-2xl animate-fadeIn">
+      <h3 id="modal-title" class="text-lg font-bold text-slate-900 dark:text-white mb-2">Confirm Action</h3>
+      <p id="modal-body" class="text-sm text-slate-600 dark:text-slate-300 mb-6 leading-relaxed"></p>
+      <div class="flex justify-end gap-3">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl text-sm font-medium bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">Cancel</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden File Input for Loading questions.json -->
+  <input type="file" id="questions-file-input" accept=".json,application/json" class="hidden" />
+
+  <!-- Sticky Top Header -->
+  <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
+    <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+      <div class="flex flex-wrap items-center justify-between gap-4">
+        
+        <!-- Brand & Data Source Indicator -->
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-purple-600 flex items-center justify-center text-white font-bold shadow-md shadow-indigo-500/20 shrink-0">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white">AI/ML Interview Prep Hub</h1>
+              <span id="data-source-badge" class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                <span id="data-source-dot" class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+                <span id="data-source-text">Loading questions.json...</span>
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400 hidden sm:block">Dynamic Knowledge Base &bull; Auto-synced with <code class="font-mono text-[11px]">./questions.json</code></p>
+          </div>
+        </div>
+
+        <!-- Center Progress & Favorites Bar -->
+        <div class="flex-1 max-w-md min-w-[230px] bg-slate-50 dark:bg-slate-800/80 rounded-xl p-2.5 border border-slate-200 dark:border-slate-700/80">
+          <div class="flex items-center justify-between text-xs font-semibold mb-1.5 gap-2">
+            <span class="text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
+              <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+              <span id="progress-stats-text">Completed: 0 / 0 (0%)</span>
+            </span>
+            <span id="header-fav-badge" class="inline-flex items-center gap-1 text-amber-600 dark:text-amber-400 font-mono">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+              <span id="header-fav-count">0</span>
+            </span>
+          </div>
+          <div class="w-full h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+            <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-indigo-600 via-indigo-500 to-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Right Controls: Firebase Cloud Sync, Reload JSON, Upload JSON, Backup Menu, Theme -->
+        <div class="flex items-center gap-2 flex-wrap">
+
+          <!-- Firebase Cloud Sync & Auth Controls -->
+          <div id="firebase-auth-box" class="flex items-center gap-1.5">
+            <span id="cloud-sync-pill" title="Cloud sync status" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-[11px] font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+              <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="cloud-sync-text">Local Only</span>
+            </span>
+
+            <button id="firebase-signin-btn" type="button" title="Sign in with Google to sync progress to Firebase"
+              class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/>
+                <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/>
+                <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/>
+                <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/>
+              </svg>
+              <span>Sync Cloud</span>
+            </button>
+
+            <button id="firebase-signout-btn" type="button" title="Sign out of Firebase sync"
+              class="hidden items-center gap-1.5 px-2.5 py-2 rounded-xl text-xs font-semibold border border-emerald-200 dark:border-emerald-800/70 bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 transition cursor-pointer">
+              <img id="firebase-user-avatar" src="" alt="" class="w-4 h-4 rounded-full hidden" />
+              <span id="firebase-user-label" class="max-w-[90px] truncate">Synced</span>
+              <span class="text-[10px] opacity-75">&times;</span>
+            </button>
+          </div>
+
+          <!-- Reload ./questions.json Button -->
+          <button id="reload-json-btn" title="Re-fetch ./questions.json from the same directory"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:border-indigo-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span class="hidden xl:inline">Reload JSON</span>
+          </button>
+
+          <!-- Load / Replace JSON File Button -->
+          <button id="upload-json-btn" title="Pick or replace questions.json from your computer"
+            class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-xs transition cursor-pointer">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span class="hidden md:inline">Load JSON</span>
+          </button>
+
+          <!-- Progress Backup & Restore Menu -->
+          <div class="relative">
+            <button id="data-menu-btn" title="Export, Import, or Reset Study Progress"
+              class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+              </svg>
+            </button>
+            <div id="data-menu-dropdown" class="hidden absolute right-0 mt-2 w-56 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-xl py-1.5 z-50 animate-fadeIn">
+              <div class="px-4 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">Progress Backup</div>
+              <button id="export-progress-btn" class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-indigo-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                Export Progress (JSON)
+              </button>
+              <label class="w-full text-left px-4 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 text-emerald-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"/></svg>
+                Import Progress (JSON)
+                <input type="file" id="import-progress-input" accept=".json" class="hidden" />
+              </label>
+              <div class="my-1 border-t border-slate-200 dark:border-slate-800"></div>
+              <button id="reset-progress-btn" class="w-full text-left px-4 py-2 text-xs font-medium text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                Reset Study Progress
+              </button>
+            </div>
+          </div>
+
+          <!-- Dark/Light Theme Toggle -->
+          <button id="theme-toggle" title="Toggle Light / Dark Mode"
+            class="p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-700 transition cursor-pointer">
+            <svg class="w-4 h-4 text-amber-400 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+            <svg class="w-4 h-4 text-slate-700 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+            </svg>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- Seamless File-Protocol / Fetch Fallback Loader View -->
+  <section id="loader-screen" class="hidden max-w-3xl w-full mx-auto px-4 sm:px-6 py-12 flex-1 flex items-center justify-center">
+    <div class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-10 shadow-xl animate-fadeIn">
+      <div class="flex items-center gap-3 mb-4">
+        <div class="w-12 h-12 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 19a2 2 0 01-2-2V7a2 2 0 012-2h4l2 2h4a2 2 0 012 2v1M5 19h14a2 2 0 002-2v-5a2 2 0 00-2-2H9a2 2 0 00-2 2v5a2 2 0 01-2 2z" />
+          </svg>
+        </div>
+        <div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white">Connect Your <code class="font-mono text-indigo-600 dark:text-indigo-400">questions.json</code></h2>
+          <p id="loader-reason-text" class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-0.5">
+            Browser security blocked automatic <code class="font-mono">fetch('./questions.json')</code> over <code class="font-mono">file://</code>.
+          </p>
+        </div>
+      </div>
+
+      <div id="loader-dropzone" class="mt-6 border-2 border-dashed border-indigo-300 dark:border-indigo-700/80 hover:border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20 rounded-2xl p-6 sm:p-8 text-center transition cursor-pointer">
+        <p class="text-sm sm:text-base font-bold text-slate-900 dark:text-white mb-1.5">Option 1: Load <code class="font-mono">questions.json</code> Directly (No Server Needed)</p>
+        <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-5 max-w-lg mx-auto">
+          Select <code class="font-mono">questions.json</code> from your folder or drag &amp; drop it anywhere on this page. It will also be cached locally in your browser so refreshing keeps working!
+        </p>
+        <button type="button" id="loader-pick-btn" class="inline-flex items-center gap-2 px-6 py-3 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-500/20 transition cursor-pointer">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+          </svg>
+          Choose questions.json File
+        </button>
+      </div>
+
+      <div class="mt-6 bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-5">
+        <p class="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mb-1">Option 2: Auto-Sync via Local HTTP Server (Recommended for Frequent Edits)</p>
+        <p class="text-xs text-slate-600 dark:text-slate-400 mb-3">
+          Run one of these commands in the folder containing <code class="font-mono">index.html</code> and <code class="font-mono">questions.json</code>, then open <a href="http://localhost:8000" class="text-indigo-600 dark:text-indigo-400 font-semibold underline">http://localhost:8000</a>:
+        </p>
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs">
+            <code id="cmd-python" class="truncate">python -m http.server 8000</code>
+            <button type="button" onclick="copyTextCommand('cmd-python', this)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white font-sans font-semibold text-xs shrink-0 transition cursor-pointer">Copy</button>
+          </div>
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 text-slate-100 font-mono text-xs">
+            <code id="cmd-npx" class="truncate">npx serve .</code>
+            <button type="button" onclick="copyTextCommand('cmd-npx', this)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-indigo-600 text-slate-200 hover:text-white font-sans font-semibold text-xs shrink-0 transition cursor-pointer">Copy</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace Layout -->
+  <div id="main-workspace" class="hidden max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 flex-col lg:flex-row gap-6">
+
+    <!-- Left Sidebar -->
+    <aside class="w-full lg:w-80 xl:w-88 shrink-0 flex flex-col gap-4">
+      <button id="mobile-filter-toggle" class="lg:hidden w-full flex items-center justify-between px-4 py-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 font-semibold text-sm shadow-sm cursor-pointer">
+        <span class="flex items-center gap-2">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/></svg>
+          Filter &amp; Search Questions
+        </span>
+        <span id="mobile-filter-chevron" class="text-xs text-slate-500">Show</span>
+      </button>
+
+      <div id="filter-panel" class="hidden lg:flex flex-col gap-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm lg:sticky lg:top-24 lg:max-h-[calc(100vh-7.5rem)] lg:overflow-y-auto">
+        
+        <!-- Search Box -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <label for="search-input" class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Full-Text Search</label>
+            <kbd class="px-1.5 py-0.5 text-[10px] font-mono font-semibold text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded">/</kbd>
+          </div>
+          <div class="relative">
+            <input type="text" id="search-input" placeholder="Search questions, answers, rubrics..."
+              class="w-full pl-9 pr-8 py-2.5 text-sm rounded-xl bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent transition" />
+            <svg class="w-4 h-4 text-slate-400 absolute left-3 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
+            <button id="clear-search-btn" title="Clear search" class="hidden absolute right-2.5 top-2.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <!-- Study Status Filter Pills -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Study Status</label>
+          <div class="grid grid-cols-2 gap-1.5" id="status-filter-group">
+            <button data-status="all" class="status-pill px-3 py-1.5 rounded-lg text-xs font-semibold border transition text-left flex items-center justify-between cursor-pointer">
+              <span>All</span><span id="count-status-all" class="font-mono opacity-80">0</span>
+            </button>
+            <button data-status="incomplete" class="status-pill px-3 py-1.5 rounded-lg text-xs font-semibold border transition text-left flex items-center justify-between cursor-pointer">
+              <span>Incomplete</span><span id="count-status-incomplete" class="font-mono opacity-80">0</span>
+            </button>
+            <button data-status="completed" class="status-pill px-3 py-1.5 rounded-lg text-xs font-semibold border transition text-left flex items-center justify-between cursor-pointer">
+              <span>Completed</span><span id="count-status-completed" class="font-mono opacity-80">0</span>
+            </button>
+            <button data-status="favourites" class="status-pill px-3 py-1.5 rounded-lg text-xs font-semibold border transition text-left flex items-center justify-between cursor-pointer">
+              <span>★ Favorites</span><span id="count-status-favourites" class="font-mono opacity-80">0</span>
+            </button>
+            <button data-status="notes" class="status-pill col-span-2 px-3 py-1.5 rounded-lg text-xs font-semibold border transition text-left flex items-center justify-between cursor-pointer">
+              <span>Has Personal Notes</span><span id="count-status-notes" class="font-mono opacity-80">0</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Dynamic Parent Topics List -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Parent Topics</label>
+          <div id="parent-topic-list" class="flex flex-col gap-1 max-h-64 overflow-y-auto pr-1"></div>
+        </div>
+
+        <!-- Dynamic Subtopic Dropdown -->
+        <div>
+          <label for="subtopic-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Subtopic</label>
+          <select id="subtopic-select" class="w-full px-3 py-2 text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Subtopics</option>
+          </select>
+        </div>
+
+        <!-- Dynamic Difficulty Multi-Select Chips -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Difficulty</label>
+          <div class="flex flex-wrap gap-1.5" id="difficulty-filter-group"></div>
+        </div>
+
+        <!-- Dynamic Question Type Multi-Select Chips -->
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Question Type</label>
+          <div class="flex flex-wrap gap-1.5" id="type-filter-group"></div>
+        </div>
+
+        <!-- Dynamic Source Filter -->
+        <div id="source-filter-wrapper" class="hidden">
+          <label for="source-select" class="block text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-2">Source</label>
+          <select id="source-select" class="w-full px-3 py-2 text-xs font-medium rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="ALL">All Sources</option>
+          </select>
+        </div>
+
+        <!-- Reset All Filters -->
+        <button id="reset-filters-sidebar" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition flex items-center justify-center gap-1.5 cursor-pointer">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          Reset All Filters
+        </button>
+      </div>
+    </aside>
+
+    <!-- Right Content Area -->
+    <main class="flex-1 min-w-0 flex flex-col gap-4">
+      
+      <!-- Top Control Toolbar -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <span id="matching-count-badge" class="text-sm font-bold text-slate-900 dark:text-white">Showing 0 of 0 questions</span>
+          <span id="flashcard-banner-pill" class="hidden px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-300/70 dark:border-amber-700/70">
+            Flashcard Mode Active
+          </span>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="flashcard-toggle" title="Hide answers and rubrics by default to self-test"
+            class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer">
+            <svg class="w-3.5 h-3.5 text-amber-500" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+            </svg>
+            <span id="flashcard-label">Flashcard Mode: OFF</span>
+          </button>
+
+          <div class="flex items-center gap-1.5">
+            <label for="sort-select" class="text-xs font-medium text-slate-500 dark:text-slate-400">Sort:</label>
+            <select id="sort-select" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="default">Default Order</option>
+              <option value="diff-asc">Difficulty: Easy → Hard</option>
+              <option value="diff-desc">Difficulty: Hard → Easy</option>
+              <option value="topic-asc">Topic A–Z</option>
+              <option value="incomplete">Incomplete First</option>
+              <option value="favourites">Favorites First</option>
+            </select>
+          </div>
+
+          <div class="flex items-center gap-1.5">
+            <label for="page-size-select" class="text-xs font-medium text-slate-500 dark:text-slate-400">Show:</label>
+            <select id="page-size-select" class="px-2.5 py-1.5 text-xs font-semibold rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="20">20 / page</option>
+              <option value="50">50 / page</option>
+              <option value="ALL">All</option>
+            </select>
+          </div>
+
+          <div class="flex items-center rounded-xl border border-slate-200 dark:border-slate-700 overflow-hidden">
+            <button id="expand-all-btn" class="px-3 py-1.5 text-xs font-semibold bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border-r border-slate-200 dark:border-slate-700 transition cursor-pointer">
+              Expand All
+            </button>
+            <button id="collapse-all-btn" class="px-3 py-1.5 text-xs font-semibold bg-slate-50 hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+              Collapse All
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Filter Summary Pills -->
+      <div id="active-filters-bar" class="hidden flex-wrap items-center gap-2 px-1">
+        <span class="text-xs font-semibold text-slate-500 dark:text-slate-400">Active filters:</span>
+        <div id="active-filter-chips" class="flex flex-wrap items-center gap-1.5"></div>
+        <button id="clear-all-chips-btn" class="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline ml-1 cursor-pointer">Clear all</button>
+      </div>
+
+      <!-- Questions List Container -->
+      <div id="questions-container" class="flex flex-col gap-4"></div>
+
+      <!-- Load More Pagination Bar -->
+      <div id="pagination-bar" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+        <span id="pagination-info" class="text-xs font-medium text-slate-600 dark:text-slate-400"></span>
+        <div class="flex items-center gap-2">
+          <button id="load-more-btn" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-xs cursor-pointer">
+            Load More Questions
+          </button>
+          <button id="show-all-remaining-btn" class="px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition cursor-pointer">
+            Show All Remaining
+          </button>
+        </div>
+      </div>
+
+      <!-- Empty Search/Filter State -->
+      <div id="empty-state" class="hidden bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-12 text-center shadow-sm">
+        <div class="w-14 h-14 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center mx-auto mb-4 text-slate-400">
+          <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </div>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white mb-1">No matching interview questions</h3>
+        <p class="text-sm text-slate-500 dark:text-slate-400 mb-5 max-w-md mx-auto">Try adjusting your search keywords, topic filters, or difficulty chips.</p>
+        <button id="empty-reset-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm cursor-pointer">
+          Reset All Filters
+        </button>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Footer -->
+  <footer class="border-t border-slate-200 dark:border-slate-800 py-5 mt-10 text-center text-xs text-slate-500 dark:text-slate-400">
+    AI/ML Engineering Interview Prep Hub &bull; Dynamically powered by <code class="font-mono">questions.json</code> &bull; Synced with Firebase Firestore &amp; local browser storage.
+  </footer>
+
+  <!-- Firebase Modular SDK (v11+ ESM via gstatic CDN) -->
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      onSnapshot,
+      serverTimestamp
+    } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+    // =========================================================================
+    // REPLACE THIS WITH YOUR FIREBASE PROJECT CONFIG FROM FIREBASE CONSOLE
+    // =========================================================================
+    const FIREBASE_CONFIG = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.firebasestorage.app",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    const isConfigured = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.startsWith('YOUR_');
+
+    let auth = null;
+    let db = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let saveDebounceTimer = null;
+    let isApplyingRemoteUpdate = false;
+
+    function setCloudStatus(mode, label) {
+      const dot = document.getElementById('cloud-sync-dot');
+      const text = document.getElementById('cloud-sync-text');
+      if (!dot || !text) return;
+
+      const styles = {
+        local: 'w-2 h-2 rounded-full bg-slate-400',
+        syncing: 'w-2 h-2 rounded-full bg-amber-500 animate-pulse',
+        synced: 'w-2 h-2 rounded-full bg-emerald-500',
+        error: 'w-2 h-2 rounded-full bg-rose-500'
+      };
+      dot.className = styles[mode] || styles.local;
+      text.textContent = label;
+    }
+
+    function updateAuthButtons(user) {
+      const signInBtn = document.getElementById('firebase-signin-btn');
+      const signOutBtn = document.getElementById('firebase-signout-btn');
+      const avatarEl = document.getElementById('firebase-user-avatar');
+      const labelEl = document.getElementById('firebase-user-label');
+
+      if (user) {
+        signInBtn.classList.add('hidden');
+        signOutBtn.classList.remove('hidden');
+        signOutBtn.classList.add('flex');
+        labelEl.textContent = user.displayName ? user.displayName.split(' ')[0] : 'Synced';
+        if (user.photoURL) {
+          avatarEl.src = user.photoURL;
+          avatarEl.classList.remove('hidden');
+        } else {
+          avatarEl.classList.add('hidden');
+        }
+      } else {
+        signInBtn.classList.remove('hidden');
+        signOutBtn.classList.add('hidden');
+        signOutBtn.classList.remove('flex');
+      }
+    }
+
+    function getUserProgressDocRef(uid) {
+      return doc(db, 'users', uid, 'progress', 'default');
+    }
+
+    // Merge local and cloud progress so nothing is lost on first sign-in
+    function mergeProgressMaps(localState, remoteData) {
+      const mergedCompleted = { ...(remoteData.completed || {}), ...(localState.completed || {}) };
+      const mergedFavourites = { ...(remoteData.favourites || {}), ...(localState.favourites || {}) };
+      const mergedNotes = { ...(localState.notes || {}), ...(remoteData.notes || {}) };
+      return {
+        completed: mergedCompleted,
+        favourites: mergedFavourites,
+        notes: mergedNotes
+      };
+    }
+
+    // Called by saveProgressState() whenever completed/favourites/notes change
+    window.scheduleFirebaseSync = function(currentState) {
+      if (!isConfigured || !db || !currentUser || isApplyingRemoteUpdate) return;
+
+      setCloudStatus('syncing', 'Saving...');
+      clearTimeout(saveDebounceTimer);
+      saveDebounceTimer = setTimeout(async () => {
+        try {
+          const ref = getUserProgressDocRef(currentUser.uid);
+          await setDoc(ref, {
+            completed: currentState.completed || {},
+            favourites: currentState.favourites || {},
+            notes: currentState.notes || {},
+            updatedAt: serverTimestamp()
+          });
+          setCloudStatus('synced', 'Cloud Synced');
+        } catch (err) {
+          console.error('Firestore save error:', err);
+          setCloudStatus('error', 'Sync Error');
+          if (window.showToast) {
+            window.showToast(`Cloud sync failed: ${err.message}`, 'error');
+          }
+        }
+      }, 700);
+    };
+
+    async function attachRealtimeProgressListener(user) {
+      if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+      }
+
+      const ref = getUserProgressDocRef(user.uid);
+      setCloudStatus('syncing', 'Connecting...');
+
+      try {
+        // Initial fetch & one-time merge with any pre-existing local progress
+        const snap = await getDoc(ref);
+        const currentLocal = window.getAppState ? window.getAppState() : null;
+
+        if (snap.exists() && currentLocal) {
+          const merged = mergeProgressMaps(currentLocal, snap.data());
+          isApplyingRemoteUpdate = true;
+          window.applyRemoteProgress(merged);
+          isApplyingRemoteUpdate = false;
+
+          await setDoc(ref, {
+            ...merged,
+            updatedAt: serverTimestamp()
+          });
+        } else if (currentLocal) {
+          await setDoc(ref, {
+            completed: currentLocal.completed || {},
+            favourites: currentLocal.favourites || {},
+            notes: currentLocal.notes || {},
+            updatedAt: serverTimestamp()
+          });
+        }
+
+        // Real-time listener across devices/tabs
+        unsubscribeSnapshot = onSnapshot(ref, (docSnap) => {
+          if (!docSnap.exists() || docSnap.metadata.hasPendingWrites) return;
+          const data = docSnap.data();
+          isApplyingRemoteUpdate = true;
+          if (window.applyRemoteProgress) {
+            window.applyRemoteProgress({
+              completed: data.completed || {},
+              favourites: data.favourites || {},
+              notes: data.notes || {}
+            });
+          }
+          isApplyingRemoteUpdate = false;
+          setCloudStatus('synced', 'Cloud Synced');
+        }, (err) => {
+          console.error('Firestore listener error:', err);
+          setCloudStatus('error', 'Listener Error');
+        });
+
+        setCloudStatus('synced', 'Cloud Synced');
+      } catch (err) {
+        console.error('Initial Firestore sync error:', err);
+        setCloudStatus('error', 'Sync Failed');
+        if (window.showToast) {
+          window.showToast(`Firebase error: ${err.message}`, 'error');
+        }
+      }
+    }
+
+    if (isConfigured) {
+      try {
+        const app = initializeApp(FIREBASE_CONFIG);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        onAuthStateChanged(auth, (user) => {
+          currentUser = user;
+          updateAuthButtons(user);
+          if (user) {
+            attachRealtimeProgressListener(user);
+          } else {
+            if (unsubscribeSnapshot) {
+              unsubscribeSnapshot();
+              unsubscribeSnapshot = null;
+            }
+            setCloudStatus('local', 'Local Only');
+          }
+        });
+
+        document.getElementById('firebase-signin-btn').addEventListener('click', async () => {
+          try {
+            const provider = new GoogleAuthProvider();
+            await signInWithPopup(auth, provider);
+            if (window.showToast) window.showToast('Signed in! Syncing progress with Firebase...');
+          } catch (err) {
+            console.error('Google Sign-In error:', err);
+            if (window.showToast) window.showToast(`Sign-in failed: ${err.message}`, 'error');
+          }
+        });
+
+        document.getElementById('firebase-signout-btn').addEventListener('click', async () => {
+          try {
+            await signOut(auth);
+            if (window.showToast) window.showToast('Signed out of Firebase sync');
+          } catch (err) {
+            console.error('Sign-out error:', err);
+          }
+        });
+      } catch (initErr) {
+        console.error('Firebase initialization failed:', initErr);
+        setCloudStatus('error', 'Config Error');
+      }
+    } else {
+      setCloudStatus('local', 'Add Firebase Config');
+      document.getElementById('firebase-signin-btn').addEventListener('click', () => {
+        if (window.showToast) {
+          window.showToast('Paste your FIREBASE_CONFIG in index.html first', 'error');
+        }
+      });
+    }
+  </script>
+
+  <script>
+    // =========================================================================
+    // 1. STATE MANAGEMENT & LOCALSTORAGE + FIREBASE BRIDGE
+    // =========================================================================
+    const PROGRESS_STORAGE_KEY = 'aiml_prep_hub_progress_v2';
+    const CACHED_JSON_STORAGE_KEY = 'aiml_prep_hub_cached_json_v2';
+
+    const DEFAULT_STATE = {
+      completed: {},
+      favourites: {},
+      notes: {},
+      expanded: {},
+      revealed: {},
+      flashcardMode: false,
+      theme: 'light',
+      pageSize: '20',
+      visibleLimit: 20,
+      filters: {
+        search: '',
+        parentTopic: 'ALL',
+        subtopic: 'ALL',
+        difficulties: [],
+        types: [],
+        source: 'ALL',
+        status: 'all',
+        sort: 'default'
+      }
+    };
+
+    let state = loadProgressState();
+
+    window.getAppState = () => state;
+
+    window.applyRemoteProgress = function(remoteProgress) {
+      state.completed = remoteProgress.completed || {};
+      state.favourites = remoteProgress.favourites || {};
+      state.notes = remoteProgress.notes || {};
+      saveProgressState(true); // true = skip re-triggering Firebase write
+      if (dataset.loaded) {
+        renderHeaderStats();
+        renderSidebar();
+        renderQuestionsList();
+      }
+    };
+
+    let dataset = {
+      loaded: false,
+      sourceLabel: '',
+      rawTopics: [],
+      questions: [],
+      parentTopics: [],
+      parentToSubs: {},
+      difficulties: [],
+      types: [],
+      sources: []
+    };
+
+    function loadProgressState() {
+      try {
+        const raw = localStorage.getItem(PROGRESS_STORAGE_KEY);
+        if (!raw) return structuredClone(DEFAULT_STATE);
+        const parsed = JSON.parse(raw);
+        const merged = {
+          ...structuredClone(DEFAULT_STATE),
+          ...parsed,
+          filters: {
+            ...DEFAULT_STATE.filters,
+            ...(parsed.filters || {})
+          }
+        };
+        merged.visibleLimit = merged.pageSize === 'ALL' ? Infinity : Number(merged.pageSize || 20);
+        return merged;
+      } catch (err) {
+        console.error('Error loading progress state:', err);
+        return structuredClone(DEFAULT_STATE);
+      }
+    }
+
+    function saveProgressState(skipCloud = false) {
+      try {
+        localStorage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        console.error('Error saving progress state:', err);
+      }
+      if (!skipCloud && typeof window.scheduleFirebaseSync === 'function') {
+        window.scheduleFirebaseSync(state);
+      }
+    }
+
+    // =========================================================================
+    // 2. DETERMINISTIC STABLE ID & SCHEMA NORMALIZATION
+    // =========================================================================
+    function fnv1aHash(str) {
+      let hash = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = (hash + ((hash << 1) + (hash << 4) + (hash << 7) + (hash << 8) + (hash << 24))) >>> 0;
+      }
+      return hash.toString(16).padStart(8, '0');
+    }
+
+    function humanizeSlug(slug) {
+      if (!slug) return 'General';
+      return String(slug)
+        .replace(/[_-]+/g, ' ')
+        .replace(/\b\w/g, c => c.toUpperCase());
+    }
+
+    function normalizeDifficulty(raw) {
+      if (!raw) return 'Mid';
+      const lower = String(raw).trim().toLowerCase();
+      if (lower === 'junior' || lower === 'entry') return 'Junior';
+      if (lower === 'mid' || lower === 'intermediate') return 'Mid';
+      if (lower === 'senior') return 'Senior';
+      if (lower === 'staff' || lower === 'principal') return 'Staff';
+      return humanizeSlug(raw);
+    }
+
+    function normalizeQuestionType(raw) {
+      if (!raw) return 'Conceptual';
+      const lower = String(raw).trim().toLowerCase().replace(/[\s-]+/g, '_');
+      if (lower === 'conceptual' || lower === 'theory') return 'Conceptual';
+      if (lower === 'scenario' || lower === 'practical') return 'Scenario';
+      if (lower === 'system_design' || lower === 'architecture') return 'System Design';
+      if (lower === 'coding' || lower === 'code' || lower === 'implementation') return 'Coding';
+      if (lower === 'behavioral' || lower === 'product' || lower === 'product_sense') return 'Behavioral';
+      return humanizeSlug(raw);
+    }
+
+    function ingestQuestionsPayload(payload, sourceLabel) {
+      let rawTopics = [];
+      let rawQuestions = [];
+
+      if (Array.isArray(payload)) {
+        rawQuestions = payload;
+      } else if (payload && typeof payload === 'object') {
+        rawTopics = Array.isArray(payload.topics) ? payload.topics : [];
+        rawQuestions = Array.isArray(payload.questions) ? payload.questions : [];
+      } else {
+        throw new Error('Invalid JSON structure: expected an object with { topics, questions }.');
+      }
+
+      if (rawQuestions.length === 0) {
+        throw new Error('No questions found inside the JSON file.');
+      }
+
+      const topicBySlug = new Map();
+      rawTopics.forEach(t => {
+        if (t && t.slug) {
+          topicBySlug.set(t.slug, {
+            slug: t.slug,
+            name: t.name || humanizeSlug(t.slug),
+            parent_slug: t.parent_slug ?? null
+          });
+        }
+      });
+
+      const parentOrder = [];
+      const parentSubsMap = new Map();
+
+      function registerHierarchy(parentName, subName) {
+        if (!parentSubsMap.has(parentName)) {
+          parentSubsMap.set(parentName, new Set());
+          parentOrder.push(parentName);
+        }
+        if (subName) {
+          parentSubsMap.get(parentName).add(subName);
+        }
+      }
+
+      rawTopics.forEach(t => {
+        if (!t || !t.slug) return;
+        if (t.parent_slug === null || t.parent_slug === undefined || t.parent_slug === '') {
+          registerHierarchy(t.name || humanizeSlug(t.slug), null);
+        } else {
+          const parentObj = topicBySlug.get(t.parent_slug);
+          const parentName = parentObj ? parentObj.name : humanizeSlug(t.parent_slug);
+          const subName = t.name || humanizeSlug(t.slug);
+          registerHierarchy(parentName, subName);
+        }
+      });
+
+      const seenIds = new Map();
+      const diffSet = new Set();
+      const typeSet = new Set();
+      const sourceSet = new Set();
+
+      const normalizedQuestions = rawQuestions.map((q, idx) => {
+        const qText = q.text || q.question || '';
+        const tSlug = q.topic_slug || '';
+
+        let parentTopic = q.parent_topic || '';
+        let subtopic = q.subtopic || '';
+
+        if (!parentTopic || !subtopic) {
+          const topicNode = topicBySlug.get(tSlug);
+          if (topicNode) {
+            if (topicNode.parent_slug) {
+              const parentNode = topicBySlug.get(topicNode.parent_slug);
+              parentTopic = parentNode ? parentNode.name : humanizeSlug(topicNode.parent_slug);
+              subtopic = topicNode.name;
+            } else {
+              parentTopic = topicNode.name;
+              subtopic = topicNode.name;
+            }
+          } else {
+            parentTopic = tSlug ? humanizeSlug(tSlug) : 'Uncategorized';
+            subtopic = tSlug ? humanizeSlug(tSlug) : 'General';
+          }
+        }
+
+        registerHierarchy(parentTopic, subtopic);
+
+        const difficulty = normalizeDifficulty(q.difficulty);
+        const qType = normalizeQuestionType(q.type || q.question_type);
+        const source = q.source ? String(q.source).trim() : '';
+
+        diffSet.add(difficulty);
+        typeSet.add(qType);
+        if (source) sourceSet.add(source);
+
+        const baseKey = `${tSlug}::${qText.trim().slice(0, 180)}`;
+        const baseHash = `q_${fnv1aHash(baseKey)}`; const dupCount = seenIds.get(baseHash) \vert{}\vert{} 0; seenIds.set(baseHash, dupCount + 1); const stableId = dupCount === 0 ? baseHash : `${baseHash}_${dupCount}`;  return { id: stableId, index: idx + 1, topic_slug: tSlug, parent_topic: parentTopic, subtopic: subtopic, text: qText, difficulty, type: qType, model_answer: q.model_answer \vert{}\vert{} '', great_answer: q.great_answer \vert{}\vert{} null, red_flags: Array.isArray(q.red_flags) ? q.red_flags : [], rubric: Array.isArray(q.rubric) ? q.rubric : [], follow_ups: Array.isArray(q.follow_ups) ? q.follow_ups : [], source: source, source_ref: q.source_ref ? String(q.source_ref).trim() : '', status: q.status ? String(q.status).trim() : '', last_reviewed_at: q.last_reviewed_at \vert{}\vert{} null }; });  const standardDiffOrder = ['Junior', 'Mid', 'Senior', 'Staff']; const orderedDiffs = [ ...standardDiffOrder.filter(d => diffSet.has(d)), ...[...diffSet].filter(d => !standardDiffOrder.includes(d)).sort() ];  const standardTypeOrder = ['Conceptual', 'Scenario', 'System Design', 'Coding', 'Behavioral']; const orderedTypes = [ ...standardTypeOrder.filter(t => typeSet.has(t)), ...[...typeSet].filter(t => !standardTypeOrder.includes(t)).sort() ];  const parentToSubsObj = {}; parentSubsMap.forEach((subsSet, pName) => { parentToSubsObj[pName] = [...subsSet]; });  dataset = { loaded: true, sourceLabel, rawTopics, questions: normalizedQuestions, parentTopics: parentOrder.filter(p => normalizedQuestions.some(q => q.parent_topic === p)), parentToSubs: parentToSubsObj, difficulties: orderedDiffs, types: orderedTypes, sources: [...sourceSet].sort() };  if (state.filters.parentTopic !== 'ALL' && !dataset.parentTopics.includes(state.filters.parentTopic)) { state.filters.parentTopic = 'ALL'; state.filters.subtopic = 'ALL'; } if (state.filters.subtopic !== 'ALL') { const validSubs = state.filters.parentTopic === 'ALL' ? Object.values(dataset.parentToSubs).flat() : (dataset.parentToSubs[state.filters.parentTopic] \vert{}\vert{} []); if (!validSubs.includes(state.filters.subtopic)) { state.filters.subtopic = 'ALL'; } } state.filters.difficulties = state.filters.difficulties.filter(d => dataset.difficulties.includes(d)); state.filters.types = state.filters.types.filter(t => dataset.types.includes(t)); if (state.filters.source !== 'ALL' && !dataset.sources.includes(state.filters.source)) { state.filters.source = 'ALL'; }  document.getElementById('loader-screen').classList.add('hidden'); const workspace = document.getElementById('main-workspace'); workspace.classList.remove('hidden'); workspace.classList.add('flex');  document.getElementById('data-source-dot').className = 'w-2 h-2 rounded-full bg-emerald-500'; document.getElementById('data-source-text').textContent = `${sourceLabel} • ${normalizedQuestions.length} loaded`;  updateAll(true); }  // ========================================================================= // 3. DYNAMIC LOADING (fetch('./questions.json') + FILE PICKER + CACHE) // ========================================================================= async function loadFromRelativeFetch(isManualReload = false) { const badgeText = document.getElementById('data-source-text'); const badgeDot = document.getElementById('data-source-dot'); badgeDot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse'; badgeText.textContent = 'Fetching ./questions.json...';  try { const response = await fetch('./questions.json', { cache: 'no-store' }); if (!response.ok) { throw new Error(`HTTP ${response.status} (${response.statusText})`); } const json = await response.json(); ingestQuestionsPayload(json, 'questions.json'); if (isManualReload) { showToast(`Reloaded ${dataset.questions.length} questions from ./questions.json`);
+        }
+        return true;
+      } catch (err) {
+        console.warn('fetch("./questions.json") failed:', err.message);
+
+        try {
+          const cachedRaw = localStorage.getItem(CACHED_JSON_STORAGE_KEY);
+          if (cachedRaw && !isManualReload) {
+            const cachedPayload = JSON.parse(cachedRaw);
+            ingestQuestionsPayload(cachedPayload, 'questions.json (local file)');
+            showToast(`Loaded ${dataset.questions.length} questions from cached file`);
+            return true;
+          }
+        } catch (cacheErr) {
+          console.warn('Failed to parse cached JSON:', cacheErr);
+        }
+
+        if (dataset.loaded && isManualReload) {
+          badgeDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+          badgeText.textContent = `${dataset.sourceLabel} •${dataset.questions.length} loaded`;
+          showToast('Direct fetch blocked over file:// — select questions.json via "Load JSON"', 'error');
+          return false;
+        }
+
+        badgeDot.className = 'w-2 h-2 rounded-full bg-rose-500';
+        badgeText.textContent = 'Awaiting questions.json';
+
+        const reasonEl = document.getElementById('loader-reason-text');
+        if (window.location.protocol === 'file:') {
+          reasonEl.innerHTML = 'Opened directly over <code class="font-mono">file://</code> — browsers block <code class="font-mono">fetch(\'./questions.json\')</code> without a local server.';
+        } else {
+          reasonEl.innerHTML = `Could not reach <code class="font-mono">./questions.json</code> (${escapeHtml(err.message)}). Pick the file below or check that it sits in the same folder.`;
+        }
+
+        document.getElementById('main-workspace').classList.add('hidden');
+        document.getElementById('main-workspace').classList.remove('flex');
+        document.getElementById('loader-screen').classList.remove('hidden');
+        return false;
+      }
+    }
+
+    function handleUploadedJsonFile(file) {
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          ingestQuestionsPayload(parsed, file.name);
+          try {
+            localStorage.setItem(CACHED_JSON_STORAGE_KEY, JSON.stringify(parsed));
+          } catch (quotaErr) {
+            console.warn('JSON too large to cache in localStorage:', quotaErr);
+          }
+          showToast(`Loaded ${dataset.questions.length} questions from${file.name}`);
+        } catch (err) {
+          showToast(`Error reading JSON: ${err.message}`, 'error');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================================
+    // 4. MARKDOWN + CODE BLOCK + TABLE PARSER
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatInlineMarkdown(text) {
+      let out = escapeHtml(text);
+      out = out.replace(/`([^`]+)`/g, '<code>$1</code>');
+      out = out.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      out = out.replace(/(^|[^*])\*([^*]+)\*/g, '$1<em>$2</em>');
+      out = out.replace(/\$\$([^$]+)\$\$/g, '<span class="block my-2 px-3 py-2 rounded-lg bg-slate-100 dark:bg-slate-800/80 font-mono text-xs sm:text-sm text-indigo-700 dark:text-indigo-300 overflow-x-auto">$1</span>');
+      out = out.replace(/\$([^$]+)\$/g, '<span class="font-mono text-[0.88em] text-indigo-700 dark:text-indigo-300">$1</span>');
+      return out;
+    }
+
+    function renderMarkdown(mdText) {
+      if (!mdText) return '';
+
+      const codeBlocks = [];
+      const textWithPlaceholders = String(mdText).replace(/```([a-zA-Z0-9_+-]*)\n([\s\S]*?)```/g, (_, lang, code) => {
+        const idx = codeBlocks.length;
+        codeBlocks.push({ lang: lang || 'code', code: code.trimEnd() });
+        return `\n@@CODEBLOCK_${idx}@@\n`; });  const lines = textWithPlaceholders.split('\n'); let html = ''; let i = 0;  while (i < lines.length) { const line = lines[i]; const trimmed = line.trim();  if (!trimmed) { i++; continue; }  const codeMatch = trimmed.match(/^@@CODEBLOCK_(\d+)@@$/); if (codeMatch) { const block = codeBlocks[Number(codeMatch[1])]; const escapedCode = escapeHtml(block.code); const blockId = `code-${Math.random().toString(36).slice(2, 9)}`;
+          html += `
+            <div class="my-3.5 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-700/90 bg-slate-900 text-slate-100 shadow-xs">
+              <div class="flex items-center justify-between px-3.5 py-2 bg-slate-800/95 border-b border-slate-700/80 text-xs">
+                <span class="font-mono font-semibold uppercase tracking-wider text-slate-400">${escapeHtml(block.lang)}</span>
+                <button type="button" onclick="copyCodeBlock('${blockId}', this)" class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-700/80 hover:bg-indigo-600 text-slate-200 hover:text-white font-medium transition cursor-pointer">
+                  <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
+                  <span>Copy</span>
+                </button>
+              </div>
+              <pre class="p-4 overflow-x-auto text-xs sm:text-[13px] leading-relaxed font-mono"><code id="${blockId}">${escapedCode}</code></pre>
+            </div>
+          `;
+          i++;
+          continue;
+        }
+
+        if (trimmed.startsWith('### ')) {
+          html += `<h4 class="text-sm font-bold text-slate-900 dark:text-white mt-4 mb-2">${formatInlineMarkdown(trimmed.slice(4))}</h4>`;
+          i++;
+          continue;
+        }
+        if (trimmed.startsWith('## ')) {
+          html += `<h3 class="text-base font-bold text-slate-900 dark:text-white mt-4 mb-2">${formatInlineMarkdown(trimmed.slice(3))}</h3>`;
+          i++;
+          continue;
+        }
+
+        if (trimmed.startsWith('|') && i + 1 < lines.length && lines[i + 1].trim().match(/^\|[\s:-]+\|/)) {
+          const headerCells = trimmed.split('|').slice(1, -1).map(c => c.trim());
+          i += 2;
+          const rows = [];
+          while (i < lines.length && lines[i].trim().startsWith('|')) {
+            rows.push(lines[i].trim().split('|').slice(1, -1).map(c => c.trim()));
+            i++;
+          }
+          html += `<div class="overflow-x-auto my-3"><table><thead><tr>`;
+          headerCells.forEach(cell => { html += `<th>${formatInlineMarkdown(cell)}</th>`; });
+          html += `</tr></thead><tbody>`;
+          rows.forEach(row => {
+            html += `<tr>`;
+            row.forEach(cell => { html += `<td>${formatInlineMarkdown(cell)}</td>`; }); html += `</tr>`; }); html += `</tbody></table></div>`; continue; }  if (trimmed.match(/^[-*]\s+/)) { html += `<ul>`; while (i < lines.length && lines[i].trim().match(/^[-*]\s+/)) { const itemText = lines[i].trim().replace(/^[-*]\s+/, ''); html += `<li>${formatInlineMarkdown(itemText)}</li>`;
+            i++;
+          }
+          html += `</ul>`;
+          continue;
+        }
+
+        if (trimmed.match(/^\d+\.\s+/)) {
+          html += `<ol>`;
+          while (i < lines.length && lines[i].trim().match(/^\d+\.\s+/)) {
+            const itemText = lines[i].trim().replace(/^\d+\.\s+/, '');
+            html += `<li>${formatInlineMarkdown(itemText)}</li>`; i++; } html += `</ol>`; continue; }  const paraLines = []; while ( i < lines.length && lines[i].trim() !== '' && !lines[i].trim().startsWith('\vert{}') && !lines[i].trim().startsWith('### ') && !lines[i].trim().startsWith('## ') && !lines[i].trim().match(/^[-*]\s+/) && !lines[i].trim().match(/^\d+\.\s+/) && !lines[i].trim().match(/^@@CODEBLOCK_\d+@@$/) ) { paraLines.push(lines[i].trim()); i++; } html += `<p>${formatInlineMarkdown(paraLines.join(' '))}</p>`;
+      }
+
+      return html;
+    }
+
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (err) { ok = false; }
+      document.body.removeChild(textarea);
+      return ok;
+    }
+
+    window.copyCodeBlock = function(elementId, btnEl) {
+      const codeEl = document.getElementById(elementId);
+      if (!codeEl) return;
+      if (copyToClipboard(codeEl.textContent)) {
+        const label = btnEl.querySelector('span');
+        if (label) {
+          const orig = label.textContent;
+          label.textContent = 'Copied!';
+          btnEl.classList.add('bg-emerald-600', 'text-white');
+          setTimeout(() => {
+            label.textContent = orig;
+            btnEl.classList.remove('bg-emerald-600', 'text-white');
+          }, 1500);
+        }
+        showToast('Code copied to clipboard');
+      }
+    };
+
+    window.copyTextCommand = function(elementId, btnEl) {
+      const el = document.getElementById(elementId);
+      if (!el) return;
+      if (copyToClipboard(el.textContent)) {
+        const orig = btnEl.textContent;
+        btnEl.textContent = 'Copied!';
+        btnEl.classList.add('bg-emerald-600', 'text-white');
+        setTimeout(() => {
+          btnEl.textContent = orig;
+          btnEl.classList.remove('bg-emerald-600', 'text-white');
+        }, 1500);
+        showToast('Command copied to clipboard');
+      }
+    };
+
+    // =========================================================================
+    // 5. TOASTS & MODAL HELPERS
+    // =========================================================================
+    window.showToast = function(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const accent = type === 'error'
+        ? 'bg-rose-600 text-white border-rose-500'
+        : 'bg-slate-900 dark:bg-slate-800 text-white border-slate-700';
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl border shadow-lg text-xs font-semibold flex items-center gap-2 animate-fadeIn ${accent}`;
+      toast.innerHTML = `
+        <span class="w-2 h-2 rounded-full ${type === 'error' ? 'bg-white' : 'bg-emerald-400'}"></span>
+        <span>${escapeHtml(message)}</span>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    };
+
+    function openConfirmModal({ title, body, confirmText = 'Confirm', danger = false, onConfirm }) {
+      const modal = document.getElementById('custom-modal');
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').textContent = body;
+      const confirmBtn = document.getElementById('modal-confirm');
+      const cancelBtn = document.getElementById('modal-cancel');
+
+      confirmBtn.textContent = confirmText;
+      confirmBtn.className = danger
+        ? 'px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 hover:bg-rose-700 text-white transition shadow-sm cursor-pointer'
+        : 'px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white transition shadow-sm cursor-pointer';
+
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+
+      const cleanup = () => {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+        confirmBtn.onclick = null;
+        cancelBtn.onclick = null;
+      };
+
+      cancelBtn.onclick = cleanup;
+      confirmBtn.onclick = () => {
+        cleanup();
+        if (onConfirm) onConfirm();
+      };
+    }
+
+    // =========================================================================
+    // 6. FILTERING & SORTING ENGINE
+    // =========================================================================
+    const DIFFICULTY_RANK = { 'Junior': 1, 'Mid': 2, 'Senior': 3, 'Staff': 4 };
+
+    function getFilteredQuestions() {
+      const f = state.filters;
+      const query = f.search.trim().toLowerCase();
+
+      const filtered = dataset.questions.filter(q => {
+        if (f.parentTopic !== 'ALL' && q.parent_topic !== f.parentTopic) return false;
+        if (f.subtopic !== 'ALL' && q.subtopic !== f.subtopic) return false;
+        if (f.difficulties.length > 0 && !f.difficulties.includes(q.difficulty)) return false;
+        if (f.types.length > 0 && !f.types.includes(q.type)) return false;
+        if (f.source !== 'ALL' && q.source !== f.source) return false;
+
+        const isComp = Boolean(state.completed[q.id]);
+        const isFav = Boolean(state.favourites[q.id]);
+        const hasNote = Boolean((state.notes[q.id] || '').trim());
+
+        if (f.status === 'completed' && !isComp) return false;
+        if (f.status === 'incomplete' && isComp) return false;
+        if (f.status === 'favourites' && !isFav) return false;
+        if (f.status === 'notes' && !hasNote) return false;
+
+        if (query) {
+          const rubricText = q.rubric.map(r => r.criterion || '').join(' ');
+          const haystack = [
+            `#${q.index}`,
+            q.parent_topic,
+            q.subtopic,
+            q.difficulty,
+            q.type,
+            q.text,
+            q.model_answer,
+            q.great_answer || '',
+            ...q.red_flags,
+            rubricText,
+            ...q.follow_ups,
+            q.source,
+            q.source_ref,
+            state.notes[q.id] || ''
+          ].join(' ').toLowerCase();
+          if (!haystack.includes(query)) return false;
+        }
+
+        return true;
+      });
+
+      const sorted = [...filtered];
+      switch (f.sort) {
+        case 'diff-asc':
+          sorted.sort((a, b) => ((DIFFICULTY_RANK[a.difficulty] || 99) - (DIFFICULTY_RANK[b.difficulty] || 99)) || (a.index - b.index));
+          break;
+        case 'diff-desc':
+          sorted.sort((a, b) => ((DIFFICULTY_RANK[b.difficulty] || 0) - (DIFFICULTY_RANK[a.difficulty] || 0)) || (a.index - b.index));
+          break;
+        case 'topic-asc':
+          sorted.sort((a, b) => a.parent_topic.localeCompare(b.parent_topic) || a.subtopic.localeCompare(b.subtopic) || (a.index - b.index));
+          break;
+        case 'incomplete':
+          sorted.sort((a, b) => ((state.completed[a.id] ? 1 : 0) - (state.completed[b.id] ? 1 : 0)) || (a.index - b.index));
+          break;
+        case 'favourites':
+          sorted.sort((a, b) => ((state.favourites[b.id] ? 1 : 0) - (state.favourites[a.id] ? 1 : 0)) || (a.index - b.index));
+          break;
+        default:
+          sorted.sort((a, b) => a.index - b.index);
+      }
+
+      return sorted;
+    }
+
+    // =========================================================================
+    // 7. BADGE COLOR HELPERS
+    // =========================================================================
+    function getDifficultyBadgeClasses(diff) {
+      switch (diff) {
+        case 'Junior': return 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/70';
+        case 'Mid': return 'bg-sky-50 text-sky-700 border-sky-200 dark:bg-sky-950/60 dark:text-sky-300 dark:border-sky-800/70';
+        case 'Senior': return 'bg-amber-50 text-amber-700 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800/70';
+        case 'Staff': return 'bg-purple-50 text-purple-700 border-purple-200 dark:bg-purple-950/60 dark:text-purple-300 dark:border-purple-800/70';
+        default: return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+      }
+    }
+
+    function getTypeBadgeClasses(type) {
+      switch (type) {
+        case 'Conceptual': return 'bg-indigo-50 text-indigo-700 border-indigo-200 dark:bg-indigo-950/50 dark:text-indigo-300 dark:border-indigo-800/60';
+        case 'Scenario': return 'bg-teal-50 text-teal-700 border-teal-200 dark:bg-teal-950/50 dark:text-teal-300 dark:border-teal-800/60';
+        case 'System Design': return 'bg-fuchsia-50 text-fuchsia-700 border-fuchsia-200 dark:bg-fuchsia-950/50 dark:text-fuchsia-300 dark:border-fuchsia-800/60';
+        case 'Coding': return 'bg-orange-50 text-orange-700 border-orange-200 dark:bg-orange-950/50 dark:text-orange-300 dark:border-orange-800/60';
+        case 'Behavioral': return 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-950/50 dark:text-rose-300 dark:border-rose-800/60';
+        default: return 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-800 dark:text-slate-300 dark:border-slate-700';
+      }
+    }
+
+    // =========================================================================
+    // 8. RENDERING FUNCTIONS
+    // =========================================================================
+    function renderHeaderStats() {
+      const total = dataset.questions.length;
+      const validIds = new Set(dataset.questions.map(q => q.id));
+      const completedCount = Object.keys(state.completed).filter(id => validIds.has(id)).length;
+      const favCount = Object.keys(state.favourites).filter(id => validIds.has(id)).length;
+      const notesCount = Object.keys(state.notes).filter(id => validIds.has(id) && (state.notes[id] || '').trim()).length;
+      const incompleteCount = total - completedCount;
+      const pct = total > 0 ? Math.round((completedCount / total) * 100) : 0;
+
+      document.getElementById('progress-stats-text').textContent = `Completed: ${completedCount} /${total} (${pct}\%)`; document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+      document.getElementById('header-fav-count').textContent = favCount;
+
+      document.getElementById('count-status-all').textContent = total;
+      document.getElementById('count-status-incomplete').textContent = incompleteCount;
+      document.getElementById('count-status-completed').textContent = completedCount;
+      document.getElementById('count-status-favourites').textContent = favCount;
+      document.getElementById('count-status-notes').textContent = notesCount;
+
+      const fcBtn = document.getElementById('flashcard-toggle');
+      const fcLabel = document.getElementById('flashcard-label');
+      const fcBanner = document.getElementById('flashcard-banner-pill');
+      if (state.flashcardMode) {
+        fcBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer bg-amber-500/15 border-amber-500/60 text-amber-700 dark:text-amber-300';
+        fcLabel.textContent = 'Flashcard Mode: ON';
+        fcBanner.classList.remove('hidden');
+      } else {
+        fcBtn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:border-indigo-400';
+        fcLabel.textContent = 'Flashcard Mode: OFF';
+        fcBanner.classList.add('hidden');
+      }
+    }
+
+    function renderSidebar() {
+      const parentStats = {};
+      let totalDone = 0;
+      dataset.questions.forEach(q => {
+        if (!parentStats[q.parent_topic]) {
+          parentStats[q.parent_topic] = { total: 0, done: 0 };
+        }
+        parentStats[q.parent_topic].total += 1;
+        if (state.completed[q.id]) {
+          parentStats[q.parent_topic].done += 1;
+          totalDone += 1;
+        }
+      });
+
+      const parentListEl = document.getElementById('parent-topic-list');
+      const topics = ['ALL', ...dataset.parentTopics];
+      parentListEl.innerHTML = topics.map(t => {
+        const isActive = state.filters.parentTopic === t;
+        const label = t === 'ALL' ? 'All Topics' : t;
+        const done = t === 'ALL' ? totalDone : (parentStats[t]?.done || 0);
+        const tot = t === 'ALL' ? dataset.questions.length : (parentStats[t]?.total || 0);
+        return `
+          <button type="button" onclick="selectParentTopic('${escapeHtml(t).replace(/'/g, "\\'")}')"
+            class="w-full flex items-center justify-between px-3 py-1.5 rounded-lg text-xs font-medium transition cursor-pointer ${
+              isActive
+                ? 'bg-indigo-600 text-white font-semibold shadow-xs'
+                : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
+            }">
+            <span class="truncate pr-2">${escapeHtml(label)}</span>
+            <span class="px-1.5 py-0.5 rounded-md text-[11px] font-mono shrink-0 ${
+              isActive ? 'bg-indigo-500 text-white' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400'
+            }">${done}/${tot}</span>
+          </button>
+        `;
+      }).join('');
+
+      const subCounts = {};
+      dataset.questions.forEach(q => {
+        if (state.filters.parentTopic === 'ALL' || q.parent_topic === state.filters.parentTopic) {
+          subCounts[q.subtopic] = (subCounts[q.subtopic] || 0) + 1;
+        }
+      });
+      const subSelect = document.getElementById('subtopic-select');
+      const scopeTotal = Object.values(subCounts).reduce((a, b) => a + b, 0);
+      let subOptions = `<option value="ALL">All Subtopics (${scopeTotal})</option>`;
+      Object.entries(subCounts).forEach(([sub, cnt]) => {
+        const sel = state.filters.subtopic === sub ? 'selected' : '';
+        subOptions += `<option value="${escapeHtml(sub)}" ${sel}>${escapeHtml(sub)} (${cnt})</option>`; }); subSelect.innerHTML = subOptions;  document.querySelectorAll('.status-pill').forEach(btn => { const st = btn.getAttribute('data-status'); if (st === state.filters.status) { btn.className = `status-pill ${st === 'notes' ? 'col-span-2 ' : ''}px-3 py-1.5 rounded-lg text-xs font-semibold border transition text-left flex items-center justify-between bg-indigo-600 text-white border-indigo-600 cursor-pointer`;
+        } else {
+          btn.className = `status-pill ${st === 'notes' ? 'col-span-2 ' : ''}px-3 py-1.5 rounded-lg text-xs font-semibold border transition text-left flex items-center justify-between bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-indigo-400 cursor-pointer`;
+        }
+      });
+
+      const diffGroup = document.getElementById('difficulty-filter-group');
+      diffGroup.innerHTML = dataset.difficulties.map(d => {
+        const active = state.filters.difficulties.includes(d);
+        const cls = active
+          ? `px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ring-2 ring-indigo-500/40 ${getDifficultyBadgeClasses(d)}`
+          : 'px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition cursor-pointer';
+        return `<button type="button" onclick="toggleDifficultyFilter('${escapeHtml(d).replace(/'/g, "\\'")}')" class="${cls}">${escapeHtml(d)}</button>`;
+      }).join('');
+
+      const typeGroup = document.getElementById('type-filter-group');
+      typeGroup.innerHTML = dataset.types.map(tp => {
+        const active = state.filters.types.includes(tp);
+        const cls = active
+          ? `px-2.5 py-1 rounded-lg text-xs font-bold border transition cursor-pointer ring-2 ring-indigo-500/40 ${getTypeBadgeClasses(tp)}`
+          : 'px-2.5 py-1 rounded-lg text-xs font-semibold border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:border-indigo-400 transition cursor-pointer';
+        return `<button type="button" onclick="toggleTypeFilter('${escapeHtml(tp).replace(/'/g, "\\'")}')" class="${cls}">${escapeHtml(tp)}</button>`;
+      }).join('');
+
+      const sourceWrapper = document.getElementById('source-filter-wrapper');
+      const sourceSelect = document.getElementById('source-select');
+      if (dataset.sources.length > 1) {
+        sourceWrapper.classList.remove('hidden');
+        sourceSelect.innerHTML = `<option value="ALL">All Sources (${dataset.sources.length})</option>` +
+          dataset.sources.map(s => `<option value="${escapeHtml(s)}" ${state.filters.source === s ? 'selected' : ''}>${escapeHtml(s)}</option>`).join('');
+      } else {
+        sourceWrapper.classList.add('hidden');
+      }
+
+      const searchInput = document.getElementById('search-input');
+      if (searchInput.value !== state.filters.search) {
+        searchInput.value = state.filters.search;
+      }
+      document.getElementById('clear-search-btn').classList.toggle('hidden', state.filters.search.length === 0);
+      document.getElementById('sort-select').value = state.filters.sort;
+      document.getElementById('page-size-select').value = state.pageSize;
+    }
+
+    function renderActiveFilterChips() {
+      const f = state.filters;
+      const chips = [];
+
+      if (f.search.trim()) chips.push({ label: `Search: "${f.search.trim()}"`, action: () => { state.filters.search = ''; resetPagination(); updateAll(true); } }); if (f.parentTopic !== 'ALL') chips.push({ label: `Topic: ${f.parentTopic}`, action: () => { state.filters.parentTopic = 'ALL'; state.filters.subtopic = 'ALL'; resetPagination(); updateAll(true); } });
+      if (f.subtopic !== 'ALL') chips.push({ label: `Subtopic: ${f.subtopic}`, action: () => { state.filters.subtopic = 'ALL'; resetPagination(); updateAll(true); } }); if (f.status !== 'all') { const map = { completed: 'Completed', incomplete: 'Incomplete', favourites: 'Favorites', notes: 'Has Notes' }; chips.push({ label: `Status: ${map[f.status]}`, action: () => { state.filters.status = 'all'; resetPagination(); updateAll(true); } });
+      }
+      if (f.source !== 'ALL') chips.push({ label: `Source: ${f.source}`, action: () => { state.filters.source = 'ALL'; resetPagination(); updateAll(true); } }); f.difficulties.forEach(d => chips.push({ label: `Difficulty: ${d}`, action: () => toggleDifficultyFilter(d) }));
+      f.types.forEach(t => chips.push({ label: `Type: ${t}`, action: () => toggleTypeFilter(t) }));  const bar = document.getElementById('active-filters-bar'); const container = document.getElementById('active-filter-chips');  if (chips.length === 0) { bar.classList.add('hidden'); bar.classList.remove('flex'); return; }  bar.classList.remove('hidden'); bar.classList.add('flex'); container.innerHTML = '';  chips.forEach(chip => { const btn = document.createElement('button'); btn.type = 'button'; btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/70 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-indigo-100 dark:hover:bg-indigo-900 transition cursor-pointer'; btn.innerHTML = `<span>${escapeHtml(chip.label)}</span><span class="text-indigo-400 font-bold">&times;</span>`;
+        btn.onclick = chip.action;
+        container.appendChild(btn);
+      });
+    }
+
+    function renderQuestionsList() {
+      const filtered = getFilteredQuestions();
+      const container = document.getElementById('questions-container');
+      const emptyState = document.getElementById('empty-state');
+      const paginationBar = document.getElementById('pagination-bar');
+      const matchingBadge = document.getElementById('matching-count-badge');
+
+      const totalFiltered = filtered.length;
+      const limit = state.pageSize === 'ALL' ? totalFiltered : Math.min(state.visibleLimit, totalFiltered);
+      const visibleSlice = filtered.slice(0, limit);
+
+      matchingBadge.textContent = totalFiltered === dataset.questions.length
+        ? `Showing ${visibleSlice.length} of ${totalFiltered} questions` : `Showing ${visibleSlice.length} of ${totalFiltered} matching (${dataset.questions.length} total)`;
+
+      if (totalFiltered === 0) {
+        container.innerHTML = '';
+        paginationBar.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      container.innerHTML = visibleSlice.map(q => renderQuestionCard(q)).join('');
+
+      if (limit < totalFiltered) {
+        paginationBar.classList.remove('hidden');
+        document.getElementById('pagination-info').textContent = `Displaying ${limit} of${totalFiltered} matching questions`;
+      } else {
+        paginationBar.classList.add('hidden');
+      }
+    }
+
+    function renderQuestionCard(q) {
+      const id = q.id;
+      const isCompleted = Boolean(state.completed[id]);
+      const completedTs = state.completed[id];
+      const isFav = Boolean(state.favourites[id]);
+      const isExpanded = Boolean(state.expanded[id]);
+      const isRevealed = !state.flashcardMode || Boolean(state.revealed[id]);
+      const userNote = state.notes[id] || '';
+      const hasNote = userNote.trim().length > 0;
+
+      const totalRubricPoints = q.rubric.reduce((sum, r) => sum + (Number(r.weight) || 0), 0);
+
+      let completedDateLabel = '';
+      if (isCompleted && completedTs) {
+        const dt = new Date(completedTs);
+        if (!isNaN(dt.getTime())) {
+          completedDateLabel = dt.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+        }
+      }
+
+      return `
+        <article id="card-${id}" class="bg-white dark:bg-slate-900 border rounded-2xl transition-all duration-200 shadow-xs ${
+          isCompleted
+            ? 'border-emerald-300/90 dark:border-emerald-800/80'
+            : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
+        }">
+          <div class="p-4 sm:p-5">
+            <div class="flex items-start justify-between gap-3 mb-3">
+              <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-lg text-xs font-extrabold font-mono bg-slate-900 text-white dark:bg-slate-800 dark:text-indigo-300 border border-slate-700">
+                  #${q.index}
+                </span>
+                <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-slate-700">
+                  <span>${escapeHtml(q.parent_topic)}</span>${q.subtopic && q.subtopic !== q.parent_topic ? `
+                    <span class="text-slate-400">&rsaquo;</span>
+                    <span class="font-medium text-slate-600 dark:text-slate-300">${escapeHtml(q.subtopic)}</span>
+                  ` : ''}
+                </span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold border ${getDifficultyBadgeClasses(q.difficulty)}">
+                  ${escapeHtml(q.difficulty)}
+                </span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold border ${getTypeBadgeClasses(q.type)}">
+                  ${escapeHtml(q.type)}
+                </span>
+                ${hasNote ? `
+                  <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">
+                    Note
+                  </span>
+                ` : ''}
+              </div>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="toggleCompleted('${id}')" title="${isCompleted ? 'Mark as incomplete' : 'Mark as completed'}"
+                  class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-semibold border transition cursor-pointer ${
+                    isCompleted
+                      ? 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700'
+                      : 'bg-slate-50 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-400'
+                  }">
+                  <svg class="w-4 h-4 ${isCompleted ? 'text-emerald-500' : 'text-slate-400'}" fill="${isCompleted ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span class="hidden sm:inline">${isCompleted ? `Completed${completedDateLabel ? ' · ' + completedDateLabel : ''}` : 'Mark Completed'}</span>
+                </button>
+
+                <button type="button" onclick="toggleFavourite('${id}')" title="${isFav ? 'Remove from favorites' : 'Add to favorites'}"
+                  class="p-1.5 rounded-xl border transition cursor-pointer ${
+                    isFav
+                      ? 'bg-amber-50 dark:bg-amber-950/50 border-amber-300 dark:border-amber-700 text-amber-500'
+                      : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-400 hover:text-amber-500'
+                  }">
+                  <svg class="w-4 h-4" fill="${isFav ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div onclick="toggleExpand('${id}')" class="cursor-pointer group flex items-start justify-between gap-4">
+              <h2 class="text-base sm:text-[17px] font-bold text-slate-900 dark:text-white leading-snug group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition">
+                ${formatInlineMarkdown(q.text)}
+              </h2>
+              <button type="button" aria-label="Expand or collapse answer" class="mt-0.5 p-1.5 rounded-lg text-slate-400 group-hover:text-indigo-600 group-hover:bg-slate-100 dark:group-hover:bg-slate-800 transition shrink-0">
+                <svg class="w-5 h-5 transition-transform duration-200 ${isExpanded ? 'rotate-180 text-indigo-600' : ''}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+            </div>
+
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+              <div class="flex flex-wrap items-center gap-2.5">
+                <button type="button" onclick="toggleExpand('${id}')" class="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer">
+                  ${isExpanded ? 'Hide Answer & Rubric' : 'View Answer & Rubric'}
+                </button>
+                ${q.follow_ups.length > 0 ? `<span>&bull; ${q.follow_ups.length} Follow-ups</span>` : ''}
+                ${q.rubric.length > 0 ? `<span>&bull; Rubric: ${totalRubricPoints} pts</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2 text-[11px]">
+                ${q.source ?
